@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cybersecurity &amp; Defense | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.78);
+      --red-primary: #ff2a4b;
+      --blue-primary: #00f0ff;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+
+    @media (max-width: 900px) {
+      .container { padding: 0 1.25rem 5rem; }
+      .hero-grid, .crypto-grid, .hardening-list, .ctf-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Hero */
+    .hero { padding: 3.25rem 0 2.75rem; border-bottom: 1px solid rgba(255, 42, 75, 0.25); }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; }
+    .pill-badge {
+      display: inline-block; padding: 0.3rem 0.8rem; font-family: var(--font-mono);
+      font-size: 0.75rem; font-weight: 800; color: var(--red-primary);
+      background: rgba(255, 42, 75, 0.14); border: 1px solid var(--red-primary);
+      border-radius: 6px; box-shadow: 3px 3px 0px var(--blue-primary); margin-bottom: 0.9rem;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 900; line-height: 1.1; margin-bottom: 0.85rem; }
+    .hero h1 span { color: var(--red-primary); }
+    .hero-lead { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800; border-radius: 8px;
+      border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform 0.18s ease;
+    }
+    .btn:hover { transform: translate(-2px, -2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--red-primary), #be123c); color: #fff; border-color: #fda4af; box-shadow: 4px 4px 0px var(--blue-deep); }
+    .btn-outline { background: rgba(11, 21, 43, 0.85); color: var(--blue-primary); border-color: var(--blue-primary); box-shadow: 4px 4px 0px var(--red-primary); }
+
+    .terminal-window {
+      background: rgba(4, 8, 18, 0.9); backdrop-filter: blur(12px); border: 2px solid var(--blue-primary); border-radius: 14px;
+      box-shadow: 6px 6px 0px var(--red-primary); overflow: hidden;
+    }
+    .terminal-bar { background: #0f172a; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.45rem; border-bottom: 1px solid rgba(0, 240, 255, 0.3); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #ef4444; } .dot.amber { background: #f59e0b; } .dot.green { background: #10b981; }
+    .terminal-body { padding: 1.1rem; font-family: var(--font-mono); font-size: 0.84rem; }
+    .term-out { color: var(--blue-primary); margin-top: 0.35rem; }
+
+    .section { padding: 3.2rem 0; }
+    .section-tag { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--red-primary); display: block; margin-bottom: 0.3rem; }
+    .section-header { margin-bottom: 1.5rem; }
+    .section-header h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; }
+
+    .card-4d {
+      background: linear-gradient(155deg, rgba(11, 21, 43, 0.84), rgba(19, 11, 28, 0.86));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(0, 240, 255, 0.45); border-radius: 16px; padding: 1.5rem;
+      box-shadow: 6px 6px 0px rgba(255, 42, 75, 0.55);
+    }
+
+    .crypto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--blue-primary); margin-bottom: 0.3rem; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 0.65rem 0.85rem; background: rgba(4, 8, 18, 0.92); border: 1.5px solid var(--blue-primary);
+      border-radius: 8px; color: #fff; font-family: var(--font-mono);
+    }
+    .output-box { background: rgba(4, 8, 18, 0.92); border: 1px solid var(--red-primary); border-radius: 8px; padding: 0.8rem; margin-top: 0.85rem; font-family: var(--font-mono); font-size: 0.84rem; word-break: break-all; }
+
+    /* Hardening Checklist */
+    .progress-track { height: 0.7rem; background: #040812; border-radius: 999px; overflow: hidden; margin: 0.6rem 0 1.2rem; border: 1px solid var(--blue-primary); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--red-primary), var(--blue-primary)); transition: width 0.3s ease; }
+    .hardening-list { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    .hardening-list li { background: rgba(4, 8, 18, 0.9); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 0.7rem; }
+
+    /* CTF Grid */
+    .ctf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .ctf-card { background: var(--bg-surface); backdrop-filter: blur(12px); border: 1.5px solid var(--blue-primary); border-radius: 14px; padding: 1.25rem; box-shadow: 5px 5px 0px #1e3a8a; }
+    .ctf-card.solved { border-color: var(--success); box-shadow: 5px 5px 0px #065f46; }
+
+    /* Q&A Feed */
+    .qa-feed { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.85rem; max-height: 220px; overflow-y: auto; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .qa-item { font-size: 0.82rem; padding: 0.55rem 0.75rem; border-radius: 7px; background: rgba(0, 240, 255, 0.1); border-left: 3px solid var(--blue-primary); }
+    .qa-item.student { background: rgba(255, 42, 75, 0.12); border-left-color: var(--red-primary); }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.25rem 3rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-return-reg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), 0 0 18px rgba(255, 42, 75, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .btn-return-reg:hover { transform: translateY(-2px); border-color: #ffffff; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .crypto-grid, .hardening-list, .ctf-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="pill-badge">4D DEFENSIVE &amp; OFFENSIVE SECURITY LAB</span>
+          <h1>Cybersecurity &amp; <span>Defense</span></h1>
+          <p class="hero-lead">
+            Master encryption protocols, host system hardening, and Red Fox Capture-The-Flag challenges.
+          </p>
+          <div class="hero-actions">
+            <a href="#crypto-lab" class="btn btn-primary">🔐 Launch Crypto Lab</a>
+            <a href="#ctf-arena" class="btn btn-outline">🚩 Red Fox CTF Arena</a>
+          </div>
+        </div>
+
+        <aside class="terminal-window">
+          <div class="terminal-bar"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">redfox@ccs-sec:~#</span></div>
+          <div class="terminal-body">
+            <p>$ ./check_posture.sh --mode=zero-trust</p>
+            <p class="term-out">[OK] Web Crypto AES-GCM-256 active</p>
+            <p class="term-out">[OK] Hardening posture: <strong id="heroHardeningStat">0/6</strong> controls</p>
+            <p class="term-out">[OK] CTF Arena score: <strong id="heroCtfStat">0 / 300 pts</strong></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. Encryption vs Encoding Workbench -->
+    <section id="crypto-lab" class="section">
+      <div class="section-header">
+        <span class="section-tag">01 // APPLIED CRYPTOGRAPHY</span>
+        <h2>Encryption vs. Encoding Workbench</h2>
+      </div>
+
+      <div class="crypto-grid">
+        <article class="card-4d">
+          <span class="pill-badge">ENCODING (NO SECRET KEY)</span>
+          <h3>Base64 Encoder / Decoder</h3>
+          <div class="form-group" style="margin-top:0.75rem;">
+            <label for="base64Input">Input Text or Base64</label>
+            <input type="text" id="base64Input" value="CCS_RED_FOX_2026" />
+          </div>
+          <div style="display:flex;gap:0.55rem;">
+            <button type="button" id="b64EncodeBtn" class="btn btn-primary">Encode</button>
+            <button type="button" id="b64DecodeBtn" class="btn btn-outline">Decode</button>
+          </div>
+          <div class="output-box"><code id="base64Output">Q0NTX1JFRF9GT1hfMjAyNg==</code></div>
+        </article>
+
+        <article class="card-4d">
+          <span class="pill-badge">WEB CRYPTO AES-GCM-256</span>
+          <h3>Authenticated Encryption</h3>
+          <div class="form-group" style="margin-top:0.75rem;">
+            <label for="aesPlaintext">Secret Message</label>
+            <input type="text" id="aesPlaintext" value="Trimex Incident Key: Alpha-7" />
+          </div>
+          <div class="form-group">
+            <label for="aesPassphrase">Passphrase</label>
+            <input type="password" id="aesPassphrase" value="RedFoxZeroTrust!" />
+          </div>
+          <div style="display:flex;gap:0.55rem;">
+            <button type="button" id="aesEncryptBtn" class="btn btn-primary">Encrypt</button>
+            <button type="button" id="aesDecryptBtn" class="btn btn-outline">Decrypt</button>
+          </div>
+          <div class="output-box"><code id="aesOutput">Click Encrypt to generate AES-GCM payload.</code></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02. System Hardening Checklist -->
+    <section id="hardening" class="section">
+      <div class="section-header">
+        <span class="section-tag">02 // DEFENSE-IN-DEPTH</span>
+        <h2>System Hardening Checklist</h2>
+      </div>
+
+      <div class="card-4d">
+        <div style="display:flex;justify-content:space-between;font-weight:800;">
+          <span>Host Hardening Posture</span>
+          <span id="hardeningCounter" style="color:var(--blue-primary);">0 / 6 (0%)</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="hardeningFill" style="width:0%"></div></div>
+        <ul id="hardeningList" class="hardening-list"></ul>
+      </div>
+    </section>
+
+    <!-- 03. Red Fox CTF Arena -->
+    <section id="ctf-arena" class="section">
+      <div class="section-header">
+        <span class="section-tag">03 // CAPTURE-THE-FLAG CHALLENGES</span>
+        <h2>Red Fox CTF Arena (<span id="ctfScoreDisplay" style="color:var(--blue-primary);">0 / 300 pts</span>)</h2>
+      </div>
+      <div id="ctfGrid" class="ctf-grid"></div>
+    </section>
+
+    <!-- 04. Student Security Feed -->
+    <section id="lab-help" class="section">
+      <div class="card-4d">
+        <span class="pill-badge">💬 CYBERSECURITY LAB INQUIRIES</span>
+        <h3 style="margin-bottom:0.4rem;">Cryptography &amp; CTF Hints Q&amp;A Thread</h3>
+        <div class="qa-feed" id="cyberQaFeed"></div>
+        <form id="cyberQaForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input type="text" id="cyberSender" placeholder="Pangalan" style="max-width:160px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <input type="text" id="cyberQuestion" placeholder="Mag-post ng tanong sa Cybersecurity..." style="flex:1;min-width:200px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <button type="submit" class="btn btn-primary" style="padding:0.6rem 1.1rem;">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span style="color:var(--text-muted);font-size:0.84rem;">College of Computer Studies • CCS Red Fox Warriors • Cybersecurity 4D Gate</span>
+  </footer>
+
+  <script src="../js/holographic-bg.js"></script>
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    document.getElementById('b64EncodeBtn').addEventListener('click', () => {
+      const val = document.getElementById('base64Input').value;
+      document.getElementById('base64Output').textContent = btoa(unescape(encodeURIComponent(val)));
+    });
+    document.getElementById('b64DecodeBtn').addEventListener('click', () => {
+      try {
+        const val = document.getElementById('base64Input').value.trim();
+        document.getElementById('base64Output').textContent = decodeURIComponent(escape(atob(val)));
+      } catch {
+        document.getElementById('base64Output').textContent = 'Invalid Base64 string.';
+      }
+    });
+
+    let lastCipherPayload = null;
+    async function deriveKey(passphrase, salt) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    document.getElementById('aesEncryptBtn').addEventListener('click', async () => {
+      const msg = document.getElementById('aesPlaintext').value;
+      const pass = document.getElementById('aesPassphrase').value;
+      if (!msg || !pass) return;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pass, salt);
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(msg));
+      const b64Cipher = btoa(String.fromCharCode(...new Uint8Array(cipherBuf)));
+      lastCipherPayload = { salt, iv, cipherBuf };
+      document.getElementById('aesOutput').textContent = `AES-GCM-256 Encrypted: ${b64Cipher}`;
+    });
+
+    document.getElementById('aesDecryptBtn').addEventListener('click', async () => {
+      if (!lastCipherPayload) return;
+      try {
+        const pass = document.getElementById('aesPassphrase').value;
+        const key = await deriveKey(pass, lastCipherPayload.salt);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: lastCipherPayload.iv }, key, lastCipherPayload.cipherBuf);
+        document.getElementById('aesOutput').textContent = `Verified Plaintext: ${new TextDecoder().decode(plainBuf)}`;
+      } catch {
+        document.getElementById('aesOutput').textContent = 'Decryption failed: Wrong passphrase or tampered payload!';
+      }
+    });
+
+    const CONTROLS = [
+      'Enable Multi-Factor Authentication (MFA) on all privileged accounts',
+      'Disable root SSH password login & enforce Ed25519 keys',
+      'Configure host firewall (UFW) default-deny incoming policy',
+      'Enable automatic unattended security kernel patches',
+      'Enforce TLS 1.3 & HSTS on public web portals',
+      'Enable centralized audit logging & intrusion alerts'
+    ];
+
+    function renderHardening() {
+      const state = JSON.parse(localStorage.getItem('ccs_cyber_hardening') || '{}');
+      const list = document.getElementById('hardeningList');
+      list.innerHTML = CONTROLS.map((c, i) => `
+        <li>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;font-size:0.86rem;">
+            <input type="checkbox" data-idx="${i}" ${state[i] ? 'checked' : ''} />
+            <span>${c}</span>
+          </label>
+        </li>
+      `).join('');
+
+      const count = CONTROLS.filter((_, i) => state[i]).length;
+      const pct = Math.round((count / CONTROLS.length) * 100);
+      document.getElementById('hardeningCounter').textContent = `${count} / ${CONTROLS.length} (${pct}%)`;
+      document.getElementById('hardeningFill').style.width = `${pct}%`;
+      document.getElementById('heroHardeningStat').textContent = `${count}/${CONTROLS.length}`;
+
+      list.querySelectorAll('input').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const st = JSON.parse(localStorage.getItem('ccs_cyber_hardening') || '{}');
+          st[cb.dataset.idx] = cb.checked;
+          localStorage.setItem('ccs_cyber_hardening', JSON.stringify(st));
+          renderHardening();
+        });
+      });
+    }
+    renderHardening();
+
+    const CTFS = [
+      { id: 'c1', title: 'Challenge 01: Base64 Intercept', prompt: 'Decode this intercepted token: Q0NTe3JlZF9mb3hfZ3VhcmR9', flag: 'CCS{red_fox_guard}', pts: 100 },
+      { id: 'c2', title: 'Challenge 02: Caesar Shift +3', prompt: 'Unshift (-3) this string: FFV{fbehuvhf}', flag: 'CCS{cybersec}', pts: 100 },
+      { id: 'c3', title: 'Challenge 03: Port Inspection', prompt: 'Standard HTTPS encrypted port number formatted as CCS{port}:', flag: 'CCS{443}', pts: 100 }
+    ];
+
+    function renderCtf() {
+      const solved = JSON.parse(localStorage.getItem('ccs_cyber_ctf') || '{}');
+      const grid = document.getElementById('ctfGrid');
+      grid.innerHTML = CTFS.map(c => {
+        const isSolved = !!solved[c.id];
+        return `
+          <article class="ctf-card ${isSolved ? 'solved' : ''}">
+            <span class="pill-badge">${c.pts} PTS</span>
+            <h4>${c.title}</h4>
+            <p style="font-size:0.86rem;color:var(--text-secondary);margin:0.45rem 0 0.85rem;">${c.prompt}</p>
+            ${isSolved
+              ? '<strong style="color:var(--success);">✅ Flag Captured!</strong>'
+              : `<div style="display:flex;gap:0.45rem;">
+                  <input type="text" id="flag_${c.id}" placeholder="CCS{...}" style="flex:1;padding:0.45rem;border-radius:6px;border:1px solid var(--blue-primary);background:#040812;color:#fff;font-family:var(--font-mono);" />
+                  <button type="button" class="btn btn-primary" style="padding:0.45rem 0.8rem;" onclick="submitFlag('${c.id}')">Submit</button>
+                 </div>`
+            }
+          </article>
+        `;
+      }).join('');
+
+      const pts = CTFS.reduce((sum, c) => sum + (solved[c.id] ? c.pts : 0), 0);
+      document.getElementById('ctfScoreDisplay').textContent = `${pts} / 300 pts`;
+      document.getElementById('heroCtfStat').textContent = `${pts} / 300 pts`;
+    }
+
+    window.submitFlag = function (id) {
+      const c = CTFS.find(x => x.id === id);
+      const val = document.getElementById(`flag_${id}`).value.trim();
+      if (val === c.flag) {
+        const solved = JSON.parse(localStorage.getItem('ccs_cyber_ctf') || '{}');
+        solved[id] = true;
+        localStorage.setItem('ccs_cyber_ctf', JSON.stringify(solved));
+        renderCtf();
+      } else {
+        alert('❌ Incorrect flag! Check your decoding.');
+      }
+    };
+    renderCtf();
+
+    const QA_KEY = 'ccs_lab_comments_thread';
+    const CYBER_THREAD = 'cyber-module@student.trimexcolleges.edu.ph::CYBER-LAB';
+
+    function renderCyberQa() {
+      const feed = document.getElementById('cyberQaFeed');
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      const msgs = threads[CYBER_THREAD] || [
+        { senderRole: 'system', senderName: 'Cybersecurity Lab', text: 'I-report dito ang anumang security question o CTF hint request.', timestamp: 'Pinned' }
+      ];
+      feed.innerHTML = msgs.map(m => `
+        <div class="qa-item ${m.senderRole === 'student' ? 'student' : ''}">
+          <strong>${m.senderName}</strong> (${m.timestamp}): ${m.text}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('cyberQaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sender = document.getElementById('cyberSender').value.trim();
+      const text = document.getElementById('cyberQuestion').value.trim();
+      if (!sender || !text) return;
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      threads[CYBER_THREAD] = threads[CYBER_THREAD] || [];
+      threads[CYBER_THREAD].push({
+        senderRole: 'student',
+        senderName: sender,
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem(QA_KEY, JSON.stringify(threads));
+      document.getElementById('cyberQuestion').value = '';
+      renderCyberQa();
+    });
+
+    window.addEventListener('storage', renderCyberQa);
+    renderCyberQa();
+  </script>
+</body>
+</html>

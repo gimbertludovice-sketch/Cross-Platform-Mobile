@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Cloud &amp; IoT Grid | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.82);
+      --red-primary: #ff2a4b;
+      --blue-primary: #00f0ff;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 20% 20%, rgba(255, 42, 75, 0.14), transparent 45%), #030712;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 2rem 1.25rem 4rem 4.6rem; }
+
+    .top-nav-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .top-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(8, 15, 34, 0.9);
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 999px;
+      box-shadow: 3px 3px 0px var(--red-primary);
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fda4af;
+      background: rgba(255, 42, 75, 0.14);
+      border: 1px solid var(--red-primary);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0px var(--blue-primary);
+      margin-bottom: 0.8rem;
+    }
+
+    h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; margin-bottom: 0.6rem; }
+    h1 span { color: var(--red-primary); }
+
+    .nodes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2rem; }
+
+    .node-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: 5px 5px 0px var(--red-primary);
+    }
+
+    .metric-big {
+      font-family: var(--font-mono);
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--blue-primary);
+      margin: 0.4rem 0;
+    }
+
+    .btn {
+      margin-top: 0.75rem;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1px solid var(--blue-primary);
+      background: #040812;
+      color: var(--blue-primary);
+      cursor: pointer;
+    }
+
+    .btn.on {
+      background: var(--red-primary);
+      border-color: #fff;
+      color: #fff;
+    }
+
+    .log-box {
+      margin-top: 2rem;
+      background: #040812;
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 12px;
+      padding: 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.25rem 3.5rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .btn-return-reg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), 0 0 18px rgba(255, 42, 75, 0.3);
+    }
+
+    @media (max-width: 900px) {
+      .container { padding: 1.5rem 1.25rem 5rem; }
+      .nodes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-nav-row">
+      <a href="../index.html" class="top-back-btn">← BACK TO 4D ARENA HOME</a>
+      <a href="../register.html" class="top-back-btn" style="border-color:var(--red-primary);">📝 BACK TO REGISTRATION</a>
+    </div>
+
+    <div>
+      <span class="pill-badge">PROJECT 06 • CLOUD &amp; IOT // UPTIME SLA 99.9%</span>
+      <h1>Global Cloud &amp; <span>IoT Grid</span></h1>
+      <p style="color:var(--text-secondary);max-width:62ch;">
+        Edge computing nodes, ESP32 microcontroller telemetry sensors, at real-time cloud infrastructure controller.
+      </p>
+    </div>
+
+    <div class="nodes-grid">
+      <article class="node-card">
+        <span class="pill-badge">ESP32 EDGE NODE 01</span>
+        <h3>Server Room Thermal</h3>
+        <div class="metric-big" id="tempVal">22.4 °C</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);">MQTT Broker: <code>wss://iot.ccs.trimex/rack1</code></p>
+        <button type="button" class="btn on" id="coolingBtn">Cooling Relay: ACTIVE</button>
+      </article>
+
+      <article class="node-card">
+        <span class="pill-badge">CLOUD K8S CLUSTER</span>
+        <h3>Container Auto-Scaler</h3>
+        <div class="metric-big" id="podVal">6 / 8 PODS</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);">Region: <code>ap-southeast-1 (Manila Edge)</code></p>
+        <button type="button" class="btn" id="scaleBtn">+ Scale Worker Pod</button>
+      </article>
+
+      <article class="node-card">
+        <span class="pill-badge">SMART LAB POWER</span>
+        <h3>Grid Load Telemetry</h3>
+        <div class="metric-big" id="wattVal">1.42 kW</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);">UPS Battery Backup: 100% Charged</p>
+        <button type="button" class="btn" id="pingGridBtn">Ping Edge Sensors</button>
+      </article>
+    </div>
+
+    <div class="log-box" id="iotLog">
+      [SYS] Cloud &amp; IoT MQTT Telemetry Stream connected • Uptime SLA: 99.9%
+    </div>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span>College of Computer Studies • CCS Red Fox Warriors • Global Cloud &amp; IoT Grid</span>
+  </footer>
+
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    const log = document.getElementById('iotLog');
+    let pods = 6;
+    let coolingOn = true;
+
+    document.getElementById('coolingBtn').addEventListener('click', (e) => {
+      coolingOn = !coolingOn;
+      e.target.textContent = coolingOn ? 'Cooling Relay: ACTIVE' : 'Cooling Relay: STANDBY';
+      e.target.classList.toggle('on', coolingOn);
+      document.getElementById('tempVal').textContent = coolingOn ? '22.4 °C' : '26.8 °C';
+      log.textContent = `[IOT] Rack-1 Cooling Relay set to ${coolingOn ? 'ACTIVE' : 'STANDBY'} at ${new Date().toLocaleTimeString()}`;
+    });
+
+    document.getElementById('scaleBtn').addEventListener('click', () => {
+      pods = pods >= 8 ? 4 : pods + 1;
+      document.getElementById('podVal').textContent = `${pods} / 8 PODS`;
+      log.textContent = `[K8S] Scaled edge worker replicas to ${pods} pods • Zero downtime.`;
+    });
+
+    document.getElementById('pingGridBtn').addEventListener('click', () => {
+      const watts = (1.2 + Math.random() * 0.5).toFixed(2);
+      document.getElementById('wattVal').textContent = `${watts} kW`;
+      log.textContent = `[MQTT] Heartbeat ACK from 14 ESP32 nodes • Current draw: ${watts} kW.`;
+    });
+  </script>
+</body>
+</html>

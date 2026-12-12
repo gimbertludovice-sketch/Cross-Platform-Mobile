@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCS Hackathons &amp; Showdowns | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.78);
+      --red-primary: #ff2a4b;
+      --blue-primary: #00f0ff;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+
+    @media (max-width: 900px) {
+      .container { padding: 0 1.25rem 5rem; }
+      .hero-grid, .reg-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Hero & Countdown */
+    .hero { padding: 3.25rem 0 2.75rem; border-bottom: 1px solid rgba(0, 240, 255, 0.22); }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; }
+    .pill-badge {
+      display: inline-block; padding: 0.3rem 0.8rem; font-family: var(--font-mono);
+      font-size: 0.75rem; font-weight: 800; color: var(--blue-primary);
+      background: rgba(0, 240, 255, 0.12); border: 1px solid var(--blue-primary);
+      border-radius: 6px; box-shadow: 3px 3px 0px var(--red-primary); margin-bottom: 0.9rem;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 900; line-height: 1.1; margin-bottom: 0.85rem; }
+    .hero h1 span { color: var(--red-primary); }
+    .hero-lead { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800; border-radius: 8px;
+      border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform 0.18s ease;
+    }
+    .btn:hover { transform: translate(-2px, -2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--red-primary), #be123c); color: #fff; border-color: #fda4af; box-shadow: 4px 4px 0px var(--blue-deep); }
+    .btn-outline { background: rgba(11, 21, 43, 0.85); color: var(--blue-primary); border-color: var(--blue-primary); box-shadow: 4px 4px 0px var(--red-primary); }
+
+    .countdown-panel {
+      background: var(--bg-surface); backdrop-filter: blur(12px); border: 2px solid var(--red-primary);
+      border-radius: 16px; padding: 1.4rem; box-shadow: 6px 6px 0px var(--blue-deep);
+    }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; margin-top: 0.9rem; }
+    .cd-unit { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.75rem 0.4rem; text-align: center; }
+    .cd-num { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 900; color: var(--blue-primary); display: block; }
+    .cd-label { font-size: 0.68rem; color: var(--text-muted); }
+
+    .section { padding: 3.2rem 0; }
+    .section-tag { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--red-primary); display: block; margin-bottom: 0.3rem; }
+    .section-header { margin-bottom: 1.5rem; }
+    .section-header h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; }
+
+    .card-4d {
+      background: linear-gradient(155deg, rgba(11, 21, 43, 0.84), rgba(19, 11, 28, 0.86));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(0, 240, 255, 0.45); border-radius: 16px; padding: 1.5rem;
+      box-shadow: 6px 6px 0px rgba(29, 78, 216, 0.65);
+    }
+
+    /* Events */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .filter-btn {
+      padding: 0.5rem 0.95rem; background: #040812; color: #fff; border: 1.5px solid var(--blue-primary);
+      border-radius: 8px; font-family: var(--font-mono); font-weight: 800; cursor: pointer;
+    }
+    .filter-btn.active { background: var(--red-primary); border-color: #fff; }
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .event-card { background: var(--bg-surface); backdrop-filter: blur(12px); border: 1.5px solid var(--blue-primary); border-radius: 14px; padding: 1.25rem; box-shadow: 5px 5px 0px var(--red-primary); }
+
+    /* Leaderboard */
+    .standings-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.86rem; }
+    .standings-table th, .standings-table td { padding: 0.75rem; border-bottom: 1px solid rgba(0, 240, 255, 0.25); text-align: left; }
+    .standings-table th { color: var(--blue-primary); }
+
+    /* Registration */
+    .reg-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--blue-primary); margin-bottom: 0.3rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.65rem 0.85rem; background: rgba(4, 8, 18, 0.92); border: 1.5px solid var(--blue-primary);
+      border-radius: 8px; color: #fff; font-family: var(--font-mono);
+    }
+    .squad-item { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.85rem; margin-bottom: 0.65rem; }
+
+    /* Q&A Feed */
+    .qa-feed { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.85rem; max-height: 220px; overflow-y: auto; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .qa-item { font-size: 0.82rem; padding: 0.55rem 0.75rem; border-radius: 7px; background: rgba(0, 240, 255, 0.1); border-left: 3px solid var(--blue-primary); }
+    .qa-item.student { background: rgba(255, 42, 75, 0.12); border-left-color: var(--red-primary); }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.25rem 3rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-return-reg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), 0 0 18px rgba(255, 42, 75, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .btn-return-reg:hover { transform: translateY(-2px); border-color: #ffffff; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .reg-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="pill-badge">SEASON 2027 // ESPORTS &amp; INNOVATION ARENA</span>
+          <h1>CCS Hackathons &amp; <span>Showdowns</span></h1>
+          <p class="hero-lead">
+            Compete in CCS Week coding marathons, UI/UX design sprints, and inter-year tech tournaments.
+          </p>
+          <div class="hero-actions">
+            <a href="#register" class="btn btn-primary">🏆 Register Your Squad</a>
+            <a href="#leaderboard" class="btn btn-outline">📊 House Cup Standings</a>
+          </div>
+        </div>
+
+        <aside class="countdown-panel">
+          <span class="pill-badge">CCS WEEK KICKOFF COUNTDOWN</span>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">Target Launch: February 15, 2027 • 08:00 AM</p>
+          <div class="countdown-grid">
+            <div class="cd-unit"><span class="cd-num" id="cdDays">00</span><span class="cd-label">DAYS</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cdHours">00</span><span class="cd-label">HOURS</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cdMinutes">00</span><span class="cd-label">MINS</span></div>
+            <div class="cd-unit"><span class="cd-num" id="cdSeconds">00</span><span class="cd-label">SECS</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. Tournament Lineup -->
+    <section id="events" class="section">
+      <div class="section-header">
+        <span class="section-tag">01 // TOURNAMENT LINEUP</span>
+        <h2>CCS Week Competitive Tracks</h2>
+      </div>
+
+      <div class="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="all">All Events</button>
+        <button type="button" class="filter-btn" data-filter="coding">Coding</button>
+        <button type="button" class="filter-btn" data-filter="uiux">UI/UX</button>
+        <button type="button" class="filter-btn" data-filter="tournaments">Tournaments</button>
+      </div>
+
+      <div id="eventsGrid" class="events-grid"></div>
+    </section>
+
+    <!-- 02. Leaderboard -->
+    <section id="leaderboard" class="section">
+      <div class="section-header">
+        <span class="section-tag">02 // INTER-YEAR CHAMPIONSHIP</span>
+        <h2>Red Fox House Cup Leaderboard</h2>
+      </div>
+
+      <div class="card-4d">
+        <table class="standings-table">
+          <thead><tr><th>Rank</th><th>Year Level Division</th><th>Coding</th><th>UI/UX</th><th>Tournaments</th><th>Total Points</th></tr></thead>
+          <tbody>
+            <tr><td>#1</td><td><strong>3rd Year (Juniors)</strong></td><td>450</td><td>380</td><td>420</td><td><strong style="color:var(--blue-primary);">1,250 PTS</strong></td></tr>
+            <tr><td>#2</td><td><strong>4th Year (Seniors)</strong></td><td>440</td><td>360</td><td>400</td><td><strong style="color:var(--blue-primary);">1,200 PTS</strong></td></tr>
+            <tr><td>#3</td><td><strong>2nd Year (Sophomores)</strong></td><td>390</td><td>340</td><td>350</td><td><strong style="color:var(--blue-primary);">1,080 PTS</strong></td></tr>
+            <tr><td>#4</td><td><strong>1st Year (Freshmen)</strong></td><td>320</td><td>310</td><td>290</td><td><strong style="color:var(--blue-primary);">920 PTS</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03. Squad Registration -->
+    <section id="register" class="section">
+      <div class="section-header">
+        <span class="section-tag">03 // SQUAD ROSTER ENTRY</span>
+        <h2>Team Registration</h2>
+      </div>
+
+      <div class="reg-layout">
+        <form id="teamRegForm" class="card-4d">
+          <div class="form-group"><label for="teamNameInput">Squad Name</label><input type="text" id="teamNameInput" placeholder="e.g., Vulpes Byte" required /></div>
+          <div class="form-group">
+            <label for="yearLevelSelect">Year Level</label>
+            <select id="yearLevelSelect">
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year" selected>3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="eventSelect">Competition Track</label>
+            <select id="eventSelect">
+              <option value="24-Hour Red Fox Codeathon">24-Hour Red Fox Codeathon</option>
+              <option value="Figma 4-Hour UI/UX Sprint">Figma 4-Hour UI/UX Sprint</option>
+              <option value="Packet Tracer & NetSec King of the Hill">Packet Tracer &amp; NetSec King of the Hill</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="membersInput">Members (2–4 students)</label><input type="text" id="membersInput" placeholder="Captain, Member 2, Member 3" required /></div>
+          <button type="submit" class="btn btn-primary">Confirm Squad Registration</button>
+        </form>
+
+        <div class="card-4d">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <h3>Registered Squads (<span id="squadCount">0</span>)</h3>
+            <button type="button" id="clearSquadsBtn" class="btn btn-outline" style="padding:0.4rem 0.75rem;font-size:0.75rem;">Clear</button>
+          </div>
+          <div id="registeredList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Hackathon Q&A Feed -->
+    <section id="lab-help" class="section">
+      <div class="card-4d">
+        <span class="pill-badge">💬 HACKATHON INQUIRIES</span>
+        <h3 style="margin-bottom:0.4rem;">Tournament Rules &amp; Mechanics Q&amp;A Thread</h3>
+        <div class="qa-feed" id="hackQaFeed"></div>
+        <form id="hackQaForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input type="text" id="hackSender" placeholder="Squad / Pangalan" style="max-width:160px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <input type="text" id="hackQuestion" placeholder="Mag-post ng tanong sa Hackathons..." style="flex:1;min-width:200px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <button type="submit" class="btn btn-primary" style="padding:0.6rem 1.1rem;">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span style="color:var(--text-muted);font-size:0.84rem;">College of Computer Studies • CCS Red Fox Warriors • Hackathons &amp; Showdowns Arena</span>
+  </footer>
+
+  <script src="../js/holographic-bg.js"></script>
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    const TARGET_DATE = new Date('February 15, 2027 08:00:00').getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, TARGET_DATE - Date.now());
+      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById('cdMinutes').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('cdSeconds').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    const EVENTS = [
+      { cat: 'coding', tag: 'CODING MARATHON', title: '24-Hour Red Fox Codeathon', desc: 'Build a full-stack campus innovation app within 24 hours.' },
+      { cat: 'uiux', tag: 'UI/UX DESIGN SPRINT', title: 'Figma 4-Hour UI/UX Sprint', desc: 'Design accessible mobile & web prototypes under time pressure.' },
+      { cat: 'tournaments', tag: 'NETSEC TOURNAMENT', title: 'Packet Tracer & NetSec King of the Hill', desc: 'Configure routers and defend network infrastructure.' }
+    ];
+
+    function renderEvents(filter = 'all') {
+      const items = filter === 'all' ? EVENTS : EVENTS.filter(e => e.cat === filter);
+      document.getElementById('eventsGrid').innerHTML = items.map(e => `
+        <article class="event-card">
+          <span class="pill-badge">${e.tag}</span>
+          <h3 style="margin-bottom:0.4rem;">${e.title}</h3>
+          <p style="font-size:0.88rem;color:var(--text-secondary);">${e.desc}</p>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderEvents(btn.dataset.filter);
+      });
+    });
+    renderEvents();
+
+    const SQUAD_KEY = 'ccs_hackathon_squads';
+    function renderSquads() {
+      const list = JSON.parse(localStorage.getItem(SQUAD_KEY) || '[]');
+      document.getElementById('squadCount').textContent = list.length;
+      document.getElementById('registeredList').innerHTML = list.length
+        ? list.map(s => `
+            <div class="squad-item">
+              <strong style="color:var(--blue-primary);">${s.team}</strong> (${s.year})<br/>
+              <small style="color:var(--red-primary);">${s.event}</small><br/>
+              <small style="color:var(--text-secondary);">Members: ${s.members}</small>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:0.85rem;">No squads registered on this device yet.</p>';
+    }
+
+    document.getElementById('teamRegForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const team = document.getElementById('teamNameInput').value.trim();
+      const year = document.getElementById('yearLevelSelect').value;
+      const event = document.getElementById('eventSelect').value;
+      const members = document.getElementById('membersInput').value.trim();
+      if (!team || !members) return;
+      const list = JSON.parse(localStorage.getItem(SQUAD_KEY) || '[]');
+      list.unshift({ team, year, event, members });
+      localStorage.setItem(SQUAD_KEY, JSON.stringify(list));
+      e.target.reset();
+      renderSquads();
+    });
+
+    document.getElementById('clearSquadsBtn').addEventListener('click', () => {
+      localStorage.removeItem(SQUAD_KEY);
+      renderSquads();
+    });
+    renderSquads();
+
+    const QA_KEY = 'ccs_lab_comments_thread';
+    const HACK_THREAD = 'hackathon-module@student.trimexcolleges.edu.ph::HACKATHON-ARENA';
+
+    function renderHackQa() {
+      const feed = document.getElementById('hackQaFeed');
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      const msgs = threads[HACK_THREAD] || [
+        { senderRole: 'system', senderName: 'Hackathon Arena', text: 'May tanong sa team rules o tournament schedule? I-post dito.', timestamp: 'Pinned' }
+      ];
+      feed.innerHTML = msgs.map(m => `
+        <div class="qa-item ${m.senderRole === 'student' ? 'student' : ''}">
+          <strong>${m.senderName}</strong> (${m.timestamp}): ${m.text}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('hackQaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sender = document.getElementById('hackSender').value.trim();
+      const text = document.getElementById('hackQuestion').value.trim();
+      if (!sender || !text) return;
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      threads[HACK_THREAD] = threads[HACK_THREAD] || [];
+      threads[HACK_THREAD].push({
+        senderRole: 'student',
+        senderName: sender,
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem(QA_KEY, JSON.stringify(threads));
+      document.getElementById('hackQuestion').value = '';
+      renderHackQa();
+    });
+
+    window.addEventListener('storage', renderHackQa);
+    renderHackQa();
+  </script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI &amp; Neural Telemetry | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.82);
+      --red-primary: #ff2a4b;
+      --blue-primary: #00f0ff;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 80% 20%, rgba(0, 240, 255, 0.14), transparent 45%), #030712;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 2rem 1.25rem 4rem 4.6rem; }
+
+    .top-nav-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .top-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(8, 15, 34, 0.9);
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 999px;
+      box-shadow: 3px 3px 0px var(--red-primary);
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid var(--blue-primary);
+      border-radius: 6px;
+      box-shadow: 3px 3px 0px var(--red-primary);
+      margin-bottom: 0.8rem;
+    }
+
+    h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; margin-bottom: 0.6rem; }
+    h1 span { color: var(--blue-primary); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+
+    .card-4d {
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 6px 6px 0px var(--blue-deep);
+    }
+
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--blue-primary); margin-bottom: 0.35rem; }
+    textarea, select {
+      width: 100%;
+      padding: 0.7rem;
+      background: #040812;
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 8px;
+      color: #fff;
+      font-family: var(--font-mono);
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1.5px solid #fda4af;
+      background: linear-gradient(135deg, var(--red-primary), #be123c);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px var(--blue-deep);
+    }
+
+    .result-panel {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #040812;
+      border-left: 4px solid var(--blue-primary);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .bar-wrap { margin-top: 0.6rem; }
+    .bar-track { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 0.25rem; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue-primary), var(--red-primary)); transition: width 0.35s ease; }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.25rem 3.5rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .btn-return-reg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), 0 0 18px rgba(255, 42, 75, 0.3);
+    }
+
+    @media (max-width: 850px) {
+      .container { padding: 1.5rem 1.25rem 5rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="top-nav-row">
+      <a href="../index.html" class="top-back-btn">← BACK TO 4D ARENA HOME</a>
+      <a href="../register.html" class="top-back-btn" style="border-color:var(--red-primary);">📝 BACK TO REGISTRATION</a>
+    </div>
+
+    <div>
+      <span class="pill-badge">PROJECT 05 • AI CORE // GPU CLUSTER 90%</span>
+      <h1>AI &amp; <span>Neural Telemetry</span></h1>
+      <p style="color:var(--text-secondary);max-width:62ch;">
+        Machine learning inference lab, campus sentiment telemetry analyzer, at interactive neural activation simulator.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card-4d">
+        <span class="pill-badge">NLP INFERENCE SANDBOX</span>
+        <h2 style="margin-bottom:0.75rem;">Smart Campus Sentiment &amp; Intent Classifier</h2>
+        <label for="aiPromptInput">Student Feedback / Query Input</label>
+        <textarea id="aiPromptInput" rows="4">The new CCS Packet Tracer laboratory and 4D portal made subnetting super fast and easy to understand!</textarea>
+        <button type="button" id="runInferenceBtn" class="btn">⚡ Run Neural Inference</button>
+
+        <div class="result-panel" id="inferenceOutput">
+          <div><strong>Predicted Intent:</strong> <span id="aiIntent" style="color:var(--blue-primary);">ACADEMIC_PRAISE</span></div>
+          <div><strong>Confidence Score:</strong> <span id="aiConf" style="color:var(--success);">96.4%</span></div>
+          <div class="bar-wrap">
+            <small>Activation Weight</small>
+            <div class="bar-track"><div class="bar-fill" id="aiBar" style="width:96.4%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-4d">
+        <span class="pill-badge">REAL-TIME TENSOR PIPELINE</span>
+        <h2 style="margin-bottom:0.75rem;">GPU Node Utilization &amp; Model Zoo</h2>
+        <div class="result-panel" style="margin-top:0;">
+          <p>• <strong>Node-01 (RTX Tensor Core):</strong> 90% Load • 42°C</p>
+          <p>• <strong>Active Model:</strong> RedFox-Vision-v4 (ONNX)</p>
+          <p>• <strong>Inference Latency:</strong> 14.2 ms / token</p>
+        </div>
+
+        <div style="margin-top:1.2rem;">
+          <label for="datasetSelect">Select Campus Dataset Pipeline</label>
+          <select id="datasetSelect">
+            <option value="attendance">Smart RFID Attendance Anomaly Detection</option>
+            <option value="traffic">Campus Wi-Fi Bandwidth Forecasting</option>
+            <option value="grades">Student Lab Performance Early-Alert Model</option>
+          </select>
+          <button type="button" id="syncDatasetBtn" class="btn" style="background:#0b152b;border-color:var(--blue-primary);">Sync Telemetry Pipeline</button>
+          <p id="pipelineStatus" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.8rem;color:var(--blue-primary);">
+            Pipeline ready. Click Sync to stream batch metrics.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span>College of Computer Studies • CCS Red Fox Warriors • AI &amp; Neural Telemetry Lab</span>
+  </footer>
+
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    document.getElementById('runInferenceBtn').addEventListener('click', () => {
+      const text = document.getElementById('aiPromptInput').value.toLowerCase();
+      let intent = 'GENERAL_INQUIRY';
+      let conf = 84.5;
+
+      if (text.includes('fast') || text.includes('good') || text.includes('easy') || text.includes('great') || text.includes('ganda')) {
+        intent = 'POSITIVE_FEEDBACK';
+        conf = 96.4;
+      } else if (text.includes('error') || text.includes('bug') || text.includes('slow') || text.includes('ayaw')) {
+        intent = 'TECHNICAL_SUPPORT_TICKET';
+        conf = 93.8;
+      } else if (text.includes('subnet') || text.includes('code') || text.includes('lab')) {
+        intent = 'CURRICULUM_LAB_QUERY';
+        conf = 91.2;
+      }
+
+      document.getElementById('aiIntent').textContent = intent;
+      document.getElementById('aiConf').textContent = conf + '%';
+      document.getElementById('aiBar').style.width = conf + '%';
+    });
+
+    document.getElementById('syncDatasetBtn').addEventListener('click', () => {
+      const ds = document.getElementById('datasetSelect').value;
+      document.getElementById('pipelineStatus').textContent =
+        `[SYNCED] Streaming "${ds}" tensor batch at ${new Date().toLocaleTimeString()} • Accuracy: 97.1%`;
+    });
+  </script>
+</body>
+</html>

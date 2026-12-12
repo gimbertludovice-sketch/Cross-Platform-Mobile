@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web &amp; Mobile Systems | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.78);
+      --bg-elevated: rgba(16, 30, 60, 0.85);
+      --red-primary: #ff2a4b;
+      --red-glow: rgba(255, 42, 75, 0.35);
+      --blue-primary: #00f0ff;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+
+    @media (max-width: 900px) {
+      .container { padding: 0 1.25rem 5rem; }
+      .hero-grid, .api-grid, .review-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Hero */
+    .hero { padding: 3.25rem 0 2.75rem; border-bottom: 1px solid rgba(0, 240, 255, 0.22); }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; align-items: center; }
+    .pill-badge {
+      display: inline-block; padding: 0.3rem 0.8rem; font-family: var(--font-mono);
+      font-size: 0.75rem; font-weight: 800; color: var(--blue-primary);
+      background: rgba(0, 240, 255, 0.12); border: 1px solid var(--blue-primary);
+      border-radius: 6px; box-shadow: 3px 3px 0px var(--red-primary); margin-bottom: 0.9rem;
+    }
+    .hero h1 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 900; line-height: 1.1; margin-bottom: 0.85rem; }
+    .hero h1 span { color: var(--blue-primary); text-shadow: 0 0 20px rgba(0, 240, 255, 0.4); }
+    .hero-lead { color: var(--text-secondary); margin-bottom: 1.5rem; max-width: 58ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.72rem 1.25rem;
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800; border-radius: 8px;
+      border: 1.5px solid transparent; cursor: pointer; text-decoration: none; transition: transform 0.18s ease;
+    }
+    .btn:hover { transform: translate(-2px, -2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--red-primary), #be123c); color: #fff; border-color: #fda4af; box-shadow: 4px 4px 0px var(--blue-deep); }
+    .btn-outline { background: rgba(11, 21, 43, 0.85); color: var(--blue-primary); border-color: var(--blue-primary); box-shadow: 4px 4px 0px var(--red-primary); }
+
+    .hero-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .metric-card {
+      background: var(--bg-surface); backdrop-filter: blur(12px); border: 1.5px solid var(--blue-primary);
+      border-radius: 14px; padding: 1.2rem; box-shadow: 5px 5px 0px var(--red-primary);
+    }
+    .metric-value { font-family: var(--font-mono); font-size: 1.45rem; font-weight: 900; color: var(--red-primary); display: block; }
+    .metric-label { font-size: 0.82rem; color: var(--text-muted); }
+
+    .section { padding: 3.2rem 0; }
+    .section-tag { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--red-primary); letter-spacing: 0.08em; display: block; margin-bottom: 0.3rem; }
+    .section-header { margin-bottom: 1.5rem; }
+    .section-header h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; }
+
+    .card-4d {
+      background: linear-gradient(155deg, rgba(11, 21, 43, 0.84), rgba(19, 11, 28, 0.86));
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(0, 240, 255, 0.45); border-radius: 16px; padding: 1.5rem;
+      box-shadow: 6px 6px 0px rgba(29, 78, 216, 0.65);
+    }
+
+    /* Viewport Lab */
+    .device-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+    .device-btn {
+      padding: 0.55rem 0.95rem; background: #040812; color: #fff; border: 1.5px solid var(--blue-primary);
+      border-radius: 8px; font-family: var(--font-mono); font-weight: 800; cursor: pointer;
+    }
+    .device-btn.active { background: var(--red-primary); border-color: #fff; }
+    .viewport-stage { background: rgba(4, 8, 18, 0.9); border: 1.5px solid var(--blue-primary); border-radius: 12px; padding: 1.25rem; display: flex; justify-content: center; overflow-x: auto; }
+    .viewport-frame { width: 100%; transition: max-width 0.3s ease; border: 2px solid var(--red-primary); border-radius: 12px; padding: 1rem; background: var(--bg-surface); }
+    .sim-widgets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-top: 1rem; }
+    .viewport-frame.mode-phone .sim-widgets { grid-template-columns: 1fr; }
+    .viewport-frame.mode-tablet .sim-widgets { grid-template-columns: repeat(2, 1fr); }
+    .sim-widget { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.9rem; }
+
+    /* REST API Playground */
+    .api-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.5rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--blue-primary); margin-bottom: 0.3rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.65rem 0.85rem; background: rgba(4, 8, 18, 0.92); border: 1.5px solid var(--blue-primary);
+      border-radius: 8px; color: #fff; font-family: var(--font-mono);
+    }
+    .json-viewer {
+      background: rgba(4, 8, 18, 0.92); border: 1.5px solid var(--blue-primary); border-radius: 10px;
+      padding: 1rem; color: #38bdf8; font-family: var(--font-mono); font-size: 0.82rem;
+      max-height: 290px; overflow: auto; margin-top: 0.75rem;
+    }
+
+    /* Code Review Board */
+    .review-layout { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 1.5rem; }
+    .snippet-card { background: rgba(4, 8, 18, 0.9); border: 1.5px solid rgba(0, 240, 255, 0.35); border-radius: 12px; padding: 1rem; margin-bottom: 0.9rem; }
+    .snippet-card pre { background: #091224; padding: 0.75rem; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; color: #e2e8f0; margin: 0.6rem 0; }
+
+    /* Roadmap */
+    .roadmap-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    .roadmap-card {
+      background: var(--bg-surface); backdrop-filter: blur(12px); border: 1.5px solid var(--blue-primary); border-radius: 14px;
+      padding: 1.2rem; box-shadow: 5px 5px 0px var(--red-primary);
+    }
+
+    /* Q&A Feed */
+    .qa-feed { background: rgba(4, 8, 18, 0.9); border: 1px solid var(--blue-primary); border-radius: 10px; padding: 0.85rem; max-height: 220px; overflow-y: auto; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .qa-item { font-size: 0.82rem; padding: 0.55rem 0.75rem; border-radius: 7px; background: rgba(0, 240, 255, 0.1); border-left: 3px solid var(--blue-primary); }
+    .qa-item.student { background: rgba(255, 42, 75, 0.12); border-left-color: var(--red-primary); }
+
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.25rem 3rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-return-reg {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1.5px solid rgba(0, 240, 255, 0.65);
+      box-shadow: 0 8px 26px rgba(0, 240, 255, 0.25), 0 0 18px rgba(255, 42, 75, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .btn-return-reg:hover { transform: translateY(-2px); border-color: #ffffff; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .api-grid, .review-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="pill-badge">4D FULL-STACK &amp; CROSS-PLATFORM TRACK</span>
+          <h1>Web &amp; <span>Mobile Systems</span></h1>
+          <p class="hero-lead">
+            Build responsive web portals, REST APIs, and cross-platform applications with real-time peer code reviews.
+          </p>
+          <div class="hero-actions">
+            <a href="#viewport-lab" class="btn btn-primary">📱 Test Viewports</a>
+            <a href="#api-playground" class="btn btn-outline">⚡ REST API Sandbox</a>
+          </div>
+        </div>
+
+        <aside class="hero-metrics">
+          <div class="metric-card"><span class="metric-value">3</span><span class="metric-label">Device Breakpoints</span></div>
+          <div class="metric-card"><span class="metric-value">REST</span><span class="metric-label">JSON API Sandbox</span></div>
+          <div class="metric-card"><span class="metric-value">XSS-Safe</span><span class="metric-label">Peer Code Board</span></div>
+          <div class="metric-card"><span class="metric-value">5 Stages</span><span class="metric-label">Full-Stack Path</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. Responsive Design Previewer -->
+    <section id="viewport-lab" class="section">
+      <div class="section-header">
+        <span class="section-tag">01 // ADAPTIVE LAYOUT ENGINEERING</span>
+        <h2>Responsive Design Previewer</h2>
+      </div>
+
+      <div class="card-4d">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+          <div class="device-buttons">
+            <button type="button" class="device-btn" data-width="375px" data-mode="mode-phone" data-label="Mobile Phone (375px)">📱 Phone (375px)</button>
+            <button type="button" class="device-btn" data-width="768px" data-mode="mode-tablet" data-label="Tablet (768px)">📟 Tablet (768px)</button>
+            <button type="button" class="device-btn active" data-width="100%" data-mode="mode-desktop" data-label="Desktop (100%)">🖥️ Desktop (Full)</button>
+          </div>
+          <span class="pill-badge" id="viewportReadout">Active: Desktop (100%)</span>
+        </div>
+
+        <div class="viewport-stage">
+          <div id="viewportFrame" class="viewport-frame mode-desktop" style="max-width:100%;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,240,255,0.3);padding-bottom:0.5rem;">
+              <strong style="color:var(--blue-primary);">🦊 RedFox Campus Portal</strong>
+              <span style="font-size:0.8rem;color:var(--text-muted);">Home • Labs • Grades</span>
+            </div>
+            <div class="sim-widgets">
+              <div class="sim-widget"><strong style="color:var(--red-primary);">HTML5 / CSS3 Grid</strong><p style="font-size:0.84rem;color:var(--text-secondary);">Fluid layout reflow across breakpoints.</p></div>
+              <div class="sim-widget"><strong style="color:var(--blue-primary);">JSON REST APIs</strong><p style="font-size:0.84rem;color:var(--text-secondary);">Stateless CRUD endpoints with HTTP status codes.</p></div>
+              <div class="sim-widget"><strong style="color:var(--success);">PWA &amp; Mobile</strong><p style="font-size:0.84rem;color:var(--text-secondary);">Offline Service Workers &amp; touch UI.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. REST API Playground -->
+    <section id="api-playground" class="section">
+      <div class="section-header">
+        <span class="section-tag">02 // HTTP &amp; JSON SERVICES</span>
+        <h2>REST API Playground — <code>/api/v1/students</code></h2>
+      </div>
+
+      <div class="api-grid">
+        <form id="apiForm" class="card-4d">
+          <div class="form-group">
+            <label for="httpMethod">HTTP Method</label>
+            <select id="httpMethod">
+              <option value="GET">GET (Fetch Roster)</option>
+              <option value="POST">POST (Add Warrior)</option>
+              <option value="DELETE">DELETE (Remove by ID)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="studentIdInput">Student ID (for GET/DELETE)</label>
+            <input type="number" id="studentIdInput" placeholder="e.g., 101" />
+          </div>
+          <div class="form-group">
+            <label for="studentNameInput">Warrior Name (for POST)</label>
+            <input type="text" id="studentNameInput" placeholder="e.g., Maria Clara Santos" />
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Send Request</button>
+            <button type="button" id="resetApiBtn" class="btn btn-outline">Reset Roster</button>
+          </div>
+        </form>
+
+        <div class="card-4d">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Simulated HTTP Response</strong>
+            <span class="pill-badge" id="httpStatusBadge">200 OK</span>
+          </div>
+          <pre class="json-viewer"><code id="jsonOutput"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Code Review Board -->
+    <section id="code-review" class="section">
+      <div class="section-header">
+        <span class="section-tag">03 // XSS-SAFE PEER REVIEW BOARD</span>
+        <h2>Real-Time Code Review Board</h2>
+      </div>
+
+      <div class="review-layout">
+        <form id="snippetForm" class="card-4d">
+          <h3 style="margin-bottom:0.8rem;">Submit Snippet</h3>
+          <div class="form-group"><label for="authorInput">Developer Handle</label><input type="text" id="authorInput" placeholder="@redfox_dev" required /></div>
+          <div class="form-group"><label for="snippetTitleInput">Title</label><input type="text" id="snippetTitleInput" placeholder="Async Fetch Wrapper" required /></div>
+          <div class="form-group"><label for="snippetCodeInput">Code Snippet</label><textarea id="snippetCodeInput" rows="4" placeholder="Paste code here..." required></textarea></div>
+          <button type="submit" class="btn btn-primary">Post Snippet</button>
+        </form>
+
+        <div class="card-4d">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+            <strong id="snippetCount">Active Review Threads</strong>
+            <button type="button" id="clearSnippetsBtn" class="btn btn-outline" style="padding:0.4rem 0.75rem;font-size:0.75rem;">Reset Board</button>
+          </div>
+          <div id="reviewFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Roadmap -->
+    <section id="roadmap" class="section">
+      <div class="section-header">
+        <span class="section-tag">04 // CURRICULUM PROGRESSION</span>
+        <h2>5-Stage Web &amp; Mobile Roadmap</h2>
+      </div>
+      <ol class="roadmap-grid">
+        <li class="roadmap-card"><span class="pill-badge">STAGE 01</span><h4>Semantic HTML5 &amp; CSS3</h4><p style="font-size:0.85rem;color:var(--text-secondary);">Responsive Grid, Flexbox &amp; accessibility.</p></li>
+        <li class="roadmap-card"><span class="pill-badge">STAGE 02</span><h4>Modern JavaScript</h4><p style="font-size:0.85rem;color:var(--text-secondary);">DOM manipulation, Fetch API &amp; XSS security.</p></li>
+        <li class="roadmap-card"><span class="pill-badge">STAGE 03</span><h4>REST APIs &amp; Backend</h4><p style="font-size:0.85rem;color:var(--text-secondary);">Node.js, JSON schemas &amp; authentication.</p></li>
+        <li class="roadmap-card"><span class="pill-badge">STAGE 04</span><h4>Progressive Web Apps</h4><p style="font-size:0.85rem;color:var(--text-secondary);">Service Workers, offline caching &amp; manifest.</p></li>
+        <li class="roadmap-card"><span class="pill-badge">STAGE 05</span><h4>Cross-Platform Mobile</h4><p style="font-size:0.85rem;color:var(--text-secondary);">React Native / Flutter native deployment.</p></li>
+      </ol>
+    </section>
+
+    <!-- 05. Student Discussion Feed -->
+    <section id="lab-help" class="section">
+      <div class="card-4d">
+        <span class="pill-badge">💬 WEB &amp; MOBILE LAB INQUIRIES</span>
+        <h3 style="margin-bottom:0.4rem;">REST API &amp; Responsive Design Q&amp;A Thread</h3>
+        <div class="qa-feed" id="webQaFeed"></div>
+        <form id="webQaForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input type="text" id="webSender" placeholder="Pangalan" style="max-width:160px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <input type="text" id="webQuestion" placeholder="Mag-post ng tanong sa Web & Mobile..." style="flex:1;min-width:200px;padding:0.6rem;border-radius:7px;border:1px solid var(--blue-primary);background:#040812;color:#fff;" required />
+          <button type="submit" class="btn btn-primary" style="padding:0.6rem 1.1rem;">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span style="color:var(--text-muted);font-size:0.84rem;">College of Computer Studies • CCS Red Fox Warriors • Web &amp; Mobile 4D Sandbox</span>
+  </footer>
+
+  <script src="../js/holographic-bg.js"></script>
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    document.querySelectorAll('.device-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const frame = document.getElementById('viewportFrame');
+        frame.style.maxWidth = btn.dataset.width;
+        frame.className = `viewport-frame ${btn.dataset.mode}`;
+        document.getElementById('viewportReadout').textContent = `Active: ${btn.dataset.label}`;
+      });
+    });
+
+    const DEFAULT_ROSTER = [
+      { id: 101, name: 'Carlos Mendoza', role: 'Student Warrior', track: 'Full-Stack & Security' },
+      { id: 102, name: 'Alyssa Reyes', role: 'Student Warrior', track: 'Mobile UI/UX' }
+    ];
+    let roster = [...DEFAULT_ROSTER];
+
+    function renderApiOutput(status, payload) {
+      document.getElementById('httpStatusBadge').textContent = status;
+      document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.getElementById('apiForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const method = document.getElementById('httpMethod').value;
+      const idVal = Number(document.getElementById('studentIdInput').value);
+      const nameVal = document.getElementById('studentNameInput').value.trim();
+
+      if (method === 'GET') {
+        if (idVal) {
+          const found = roster.find(r => r.id === idVal);
+          return found ? renderApiOutput('200 OK', found) : renderApiOutput('404 NOT FOUND', { error: `ID ${idVal} not found` });
+        }
+        return renderApiOutput('200 OK', { count: roster.length, data: roster });
+      }
+      if (method === 'POST') {
+        if (!nameVal) return renderApiOutput('400 BAD REQUEST', { error: 'Warrior name is required' });
+        const newItem = { id: Math.floor(103 + Math.random() * 890), name: nameVal, role: 'Student Warrior', track: 'Web & Mobile' };
+        roster.push(newItem);
+        return renderApiOutput('201 CREATED', newItem);
+      }
+      if (method === 'DELETE') {
+        const idx = roster.findIndex(r => r.id === idVal);
+        if (idx === -1) return renderApiOutput('404 NOT FOUND', { error: `ID ${idVal} not found` });
+        const removed = roster.splice(idx, 1)[0];
+        return renderApiOutput('200 OK', { deleted: removed });
+      }
+    });
+
+    document.getElementById('resetApiBtn').addEventListener('click', () => {
+      roster = [...DEFAULT_ROSTER];
+      renderApiOutput('200 OK', { message: 'Roster reset', data: roster });
+    });
+    renderApiOutput('200 OK', { count: roster.length, data: roster });
+
+    const SNIPPET_KEY = 'ccs_webmobile_snippets';
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderSnippets() {
+      const list = JSON.parse(localStorage.getItem(SNIPPET_KEY) || '[]');
+      const feed = document.getElementById('reviewFeed');
+      document.getElementById('snippetCount').textContent = `${list.length} Active Review Thread(s)`;
+      feed.innerHTML = list.length
+        ? list.map(s => `
+            <article class="snippet-card">
+              <strong style="color:var(--blue-primary);">${escapeHtml(s.title)}</strong> <small style="color:var(--red-primary);">by ${escapeHtml(s.author)}</small>
+              <pre>${escapeHtml(s.code)}</pre>
+            </article>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:0.85rem;">No snippets submitted yet. Post one on the left!</p>';
+    }
+
+    document.getElementById('snippetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const author = document.getElementById('authorInput').value.trim();
+      const title = document.getElementById('snippetTitleInput').value.trim();
+      const code = document.getElementById('snippetCodeInput').value.trim();
+      if (!author || !title || !code) return;
+      const list = JSON.parse(localStorage.getItem(SNIPPET_KEY) || '[]');
+      list.unshift({ author, title, code });
+      localStorage.setItem(SNIPPET_KEY, JSON.stringify(list));
+      e.target.reset();
+      renderSnippets();
+    });
+
+    document.getElementById('clearSnippetsBtn').addEventListener('click', () => {
+      localStorage.removeItem(SNIPPET_KEY);
+      renderSnippets();
+    });
+    renderSnippets();
+
+    const QA_KEY = 'ccs_lab_comments_thread';
+    const WEB_THREAD = 'webmobile-module@student.trimexcolleges.edu.ph::WEBMOBILE-LAB';
+
+    function renderWebQa() {
+      const feed = document.getElementById('webQaFeed');
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      const msgs = threads[WEB_THREAD] || [
+        { senderRole: 'system', senderName: 'Web & Mobile Lab', text: 'I-drop dito ang mga tanong tungkol sa REST APIs o responsive layout.', timestamp: 'Pinned' }
+      ];
+      feed.innerHTML = msgs.map(m => `
+        <div class="qa-item ${m.senderRole === 'student' ? 'student' : ''}">
+          <strong>${m.senderName}</strong> (${m.timestamp}): ${m.text}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('webQaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sender = document.getElementById('webSender').value.trim();
+      const text = document.getElementById('webQuestion').value.trim();
+      if (!sender || !text) return;
+      const threads = JSON.parse(localStorage.getItem(QA_KEY) || '{}');
+      threads[WEB_THREAD] = threads[WEB_THREAD] || [];
+      threads[WEB_THREAD].push({
+        senderRole: 'student',
+        senderName: sender,
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem(QA_KEY, JSON.stringify(threads));
+      document.getElementById('webQuestion').value = '';
+      renderWebQa();
+    });
+
+    window.addEventListener('storage', renderWebQa);
+    renderWebQa();
+  </script>
+</body>
+</html>

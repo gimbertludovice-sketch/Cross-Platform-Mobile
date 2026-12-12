@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETCOMM Lec &amp; Lab | CCS Red Fox 4D Arena</title>
+  <style>
+    :root {
+      --bg-void: #020a1a;
+      --bg-deep: #072146;
+      --bg-surface: rgba(6, 16, 36, 0.9);
+      --bg-elevated: rgba(9, 23, 50, 0.95);
+      --red-primary: #ff2a4b;
+      --red-glow: rgba(255, 42, 75, 0.35);
+      --blue-primary: #00f0ff;
+      --amber-accent: #ffaa00;
+      --blue-deep: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border-glass: rgba(0, 240, 255, 0.3);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(165deg, #020a1a 0%, #04132e 50%, #072146 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .holo-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 65% 28%, rgba(0, 240, 255, 0.16), transparent 52%),
+                  radial-gradient(circle at 22% 70%, rgba(255, 170, 0, 0.12), transparent 48%),
+                  linear-gradient(180deg, #020a1a 0%, #051836 55%, #072146 100%);
+    }
+    #holoNetworkCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .holo-readability-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(3, 10, 24, 0.5) 0%, rgba(3, 10, 24, 0.82) 100%);
+    }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 1.25rem 0 4.6rem; }
+
+    /* Sticky Top Module Bar */
+    .module-nav-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 950;
+      background: rgba(2, 10, 26, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glass);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      padding: 0.65rem 0;
+    }
+    .module-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .module-nav-tabs { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+    .mod-nav-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.46rem 0.82rem; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800;
+      color: var(--text-secondary); background: rgba(6, 16, 36, 0.88);
+      border: 1px solid var(--border-glass); border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .mod-nav-btn .num { color: var(--amber-accent); }
+    .mod-nav-btn:hover { color: #fff; border-color: var(--blue-primary); transform: translateY(-1px); }
+    .mod-nav-btn.active {
+      color: #fff; background: linear-gradient(135deg, var(--red-primary), #be123c);
+      border-color: #fff; box-shadow: 3px 3px 0px var(--blue-primary);
+    }
+    .mod-nav-btn.active .num { color: #fff; }
+
+    .admin-only-nav-btn {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.44rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #042f2e;
+      background: linear-gradient(90deg, #10b981, #00f0ff);
+      border: 1px solid #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .compact-hero { padding: 1.25rem 0 1rem; border-bottom: 1px solid rgba(0, 240, 255, 0.2); }
+    .compact-hero-grid { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
+    .top-back-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.42rem 0.9rem;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 800; color: var(--text-primary);
+      text-decoration: none; background: var(--bg-surface); border: 1px solid var(--border-glass);
+      border-radius: 999px; box-shadow: 3px 3px 0px var(--red-primary); transition: all 0.2s ease;
+    }
+
+    .student-identity-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.1rem;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(14, 26, 54, 0.95), rgba(6, 16, 36, 0.95));
+      border: 1px solid rgba(0, 240, 255, 0.42);
+    }
+
+    .pill-badge {
+      display: inline-block; padding: 0.28rem 0.75rem; font-family: var(--font-mono); font-size: 0.74rem;
+      font-weight: 800; color: var(--blue-primary); background: rgba(0, 240, 255, 0.12);
+      border: 1px solid var(--border-glass); border-radius: 6px; box-shadow: 3px 3px 0px var(--red-primary);
+      margin-bottom: 0.5rem;
+    }
+    .compact-hero h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); font-weight: 900; line-height: 1.1; }
+    .compact-hero h1 span { color: var(--red-primary); text-shadow: 0 0 20px var(--red-glow); }
+
+    .mini-stats-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .mini-stat {
+      background: var(--bg-surface); border: 1px solid var(--border-glass); border-radius: 10px;
+      padding: 0.55rem 0.95rem; box-shadow: 3px 3px 0px var(--red-primary); text-align: center;
+    }
+    .mini-stat strong { font-family: var(--font-mono); font-size: 1.05rem; color: var(--blue-primary); display: block; }
+    .mini-stat span { font-size: 0.72rem; color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.56rem 0.95rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800;
+      border-radius: 8px; border: 1px solid transparent; cursor: pointer; text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red-primary), #be123c);
+      color: #fff; border-color: #fda4af; box-shadow: 3px 3px 0px var(--blue-deep);
+    }
+    .btn-outline {
+      background: var(--bg-surface); color: var(--blue-primary);
+      border-color: var(--border-glass); box-shadow: 3px 3px 0px var(--red-primary);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff; border-color: #6ee7b7; box-shadow: 3px 3px 0px #064e3b;
+    }
+    .btn-danger {
+      background: rgba(127, 29, 29, 0.65);
+      color: #fecaca;
+      border-color: #ef4444;
+    }
+
+    .section { padding: 1.5rem 0 2rem; animation: panelFadeIn 0.24s ease; }
+    .section.is-hidden { display: none; }
+    @keyframes panelFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .section-header { margin-bottom: 1.1rem; }
+    .section-tag { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--amber-accent); letter-spacing: 0.08em; display: block; margin-bottom: 0.2rem; }
+    .section-header h2 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 900; }
+
+    .card-4d {
+      background: var(--bg-surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass); border-radius: 16px; padding: 1.35rem;
+      box-shadow: 6px 6px 0px rgba(29, 78, 216, 0.55), 0 12px 32px rgba(2, 10, 26, 0.65);
+    }
+
+    /* ================= TOPOLOGY ANIMATIONS ================= */
+    .topology-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.1rem; align-items: center; }
+    .tab-btn {
+      padding: 0.55rem 0.95rem; background: var(--bg-surface); color: var(--text-secondary);
+      border: 1px solid var(--border-glass); border-radius: 8px;
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--red-primary); border-color: #fff; color: #fff; }
+    .topology-grid { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 1.35rem; align-items: start; }
+    .topo-canvas-wrap { position: relative; overflow: hidden; }
+    #topologySvg {
+      width: 100%; height: 420px; background: radial-gradient(circle at center, #07193a 0%, #030a18 100%);
+      border: 1px solid var(--border-glass); border-radius: 14px; margin-top: 0.6rem; display: block;
+    }
+    .topo-node-group { cursor: pointer; transition: filter 0.2s ease; }
+    .topo-node-group:hover { filter: drop-shadow(0 0 12px #00f0ff); }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -36; }
+    }
+    @keyframes nodePulseRing {
+      0%, 100% { stroke-opacity: 0.95; filter: drop-shadow(0 0 4px #00f0ff); }
+      50% { stroke-opacity: 0.35; filter: drop-shadow(0 0 14px #ff2a4b); }
+    }
+    @keyframes switchCoreGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 42, 75, 0.7)); }
+      50% { filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.95)); }
+    }
+
+    .anim-wire-flow {
+      stroke-dasharray: 10 8;
+      animation: dashFlow 1.1s linear infinite;
+    }
+    .anim-node-ring {
+      animation: nodePulseRing 2.4s ease-in-out infinite;
+    }
+    .anim-switch-core {
+      animation: switchCoreGlow 2.2s ease-in-out infinite;
+    }
+    #topologySvg.paused * {
+      animation-play-state: paused !important;
+    }
+
+    .voxel-motion-popup {
+      position: absolute; left: 1.1rem; right: 1.1rem; bottom: 1.1rem; padding: 1rem 1.15rem;
+      background: linear-gradient(145deg, rgba(7, 23, 54, 0.97), rgba(11, 36, 82, 0.98));
+      border: 2px solid var(--blue-primary); border-radius: 10px;
+      opacity: 0; transform: translateY(24px); pointer-events: none; transition: all 0.3s ease; z-index: 20;
+    }
+    .voxel-motion-popup.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .pros-cons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .pc-box { background: rgba(3, 10, 24, 0.82); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.9rem; }
+
+    .subnet-layout { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 1.2rem; }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--blue-primary); }
+    .form-group input {
+      width: 100%; padding: 0.62rem 0.82rem; background: rgba(3, 10, 24, 0.94);
+      border: 1px solid var(--border-glass); border-radius: 8px; color: #fff; font-family: var(--font-mono);
+    }
+    .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-top: 0.65rem; }
+    .result-item { background: rgba(3, 10, 24, 0.88); border: 1px solid var(--border-glass); border-radius: 8px; padding: 0.72rem; }
+
+    .progress-track { height: 0.68rem; background: #020a1a; border-radius: 999px; overflow: hidden; margin: 0.55rem 0 1.25rem; border: 1px solid var(--border-glass); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--red-primary), var(--amber-accent), var(--blue-primary)); transition: width 0.3s ease; }
+
+    .lab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+    .lab-grid.focus-mode { grid-template-columns: 1fr; }
+
+    .lab-card {
+      background: var(--bg-surface); border: 1px solid var(--border-glass); border-radius: 14px;
+      padding: 1.2rem; box-shadow: 5px 5px 0px #1e3a8a;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .lab-card.completed { border-color: var(--success); box-shadow: 5px 5px 0px #065f46; }
+    .lab-card.declined { border-color: var(--danger); box-shadow: 5px 5px 0px #7f1d1d; }
+    .lab-card.vanishing {
+      opacity: 0;
+      transform: scale(0.92) translateY(-12px);
+      pointer-events: none;
+    }
+
+    .instruction-details-box {
+      margin: 0.65rem 0;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(2, 10, 26, 0.9);
+      border-left: 3.5px solid var(--amber-accent);
+      font-size: 0.83rem;
+      color: #e2e8f0;
+    }
+    .instruction-details-box strong {
+      display: block;
+      color: var(--amber-accent);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .lab-submit-box {
+      margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(0, 240, 255, 0.22);
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .lab-input-sm {
+      width: 100%; padding: 0.55rem 0.75rem; border-radius: 7px;
+      border: 1px solid rgba(0, 240, 255, 0.35); background: rgba(3, 10, 24, 0.94);
+      color: #fff; font-size: 0.81rem;
+    }
+
+    .qa-feed {
+      background: rgba(3, 10, 24, 0.92); border: 1px solid var(--border-glass); border-radius: 10px;
+      padding: 0.95rem; max-height: 340px; overflow-y: auto; margin: 0.75rem 0;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .qa-item {
+      font-size: 0.84rem; padding: 0.65rem 0.85rem; border-radius: 8px;
+      background: rgba(0, 240, 255, 0.1); border-left: 3px solid var(--blue-primary);
+    }
+    .qa-item.student { background: rgba(255, 42, 75, 0.16); border-left-color: var(--red-primary); }
+    .qa-item.admin { background: rgba(16, 185, 129, 0.18); border-left-color: #10b981; }
+
+    footer {
+      text-align: center; padding: 2rem 1.25rem 5rem; border-top: 1px solid var(--border-glass);
+      display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+    }
+    .btn-return-reg {
+      display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.8rem 1.75rem;
+      border-radius: 999px; text-decoration: none; font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800;
+      color: #fff; background: linear-gradient(135deg, rgba(255, 42, 75, 0.9), rgba(29, 78, 216, 0.9));
+      border: 1px solid var(--border-glass);
+    }
+
+    @media (max-width: 960px) {
+      .container { padding: 0 1.25rem; }
+      .topology-grid, .subnet-layout, .lab-grid, .pros-cons-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="holo-bg-stage" aria-hidden="true">
+    <canvas id="holoNetworkCanvas"></canvas>
+    <div class="holo-readability-overlay"></div>
+  </div>
+
+  <header class="module-nav-sticky">
+    <div class="container module-nav-inner">
+      <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+        <a href="../index.html" class="top-back-btn">← HOME</a>
+        <a href="../admin-dashboard.html" id="adminCommandCenterNavBtn" class="admin-only-nav-btn">
+          🛡️ ADMIN COMMAND CENTER
+        </a>
+      </div>
+
+      <nav class="module-nav-tabs" aria-label="NETCOMM Lesson & Lab Navigation">
+        <button type="button" class="mod-nav-btn active" data-module="topologies">
+          <span class="num">01 //</span> PHYSICAL &amp; LOGICAL
+        </button>
+        <button type="button" class="mod-nav-btn" data-module="subnetting">
+          <span class="num">02 //</span> LAYER 3 ADDRESSING
+        </button>
+        <button type="button" class="mod-nav-btn" data-module="labs">
+          <span class="num">04 //</span> HANDS-ON SIMULATION
+        </button>
+        <button type="button" class="mod-nav-btn" data-module="lab-help">
+          <span class="num">05 //</span> GROUP COMMENT / Q&amp;A
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="compact-hero">
+      <div class="compact-hero-grid">
+        <div>
+          <span class="pill-badge">4D LECTURE + PACKET TRACER LAB</span>
+          <h1>NETCOMM <span>Lec &amp; Lab</span></h1>
+        </div>
+
+        <aside class="mini-stats-bar">
+          <div class="mini-stat"><strong>4</strong><span>Topologies</span></div>
+          <div class="mini-stat"><strong>IPv4</strong><span>Subnet Calc</span></div>
+          <div class="mini-stat"><strong id="heroLabProgress">0/10</strong><span>Submitted Labs</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. INTERACTIVE NETWORK TOPOLOGIES -->
+    <section id="topologies" class="section" data-panel="topologies">
+      <div class="section-header">
+        <span class="section-tag">01 // PHYSICAL &amp; LOGICAL DESIGN</span>
+        <h2>Interactive Network Topologies</h2>
+      </div>
+
+      <div class="topology-controls">
+        <button type="button" class="tab-btn active" data-topo="star">Star Topology</button>
+        <button type="button" class="tab-btn" data-topo="bus">Bus Topology</button>
+        <button type="button" class="tab-btn" data-topo="ring">Ring Topology</button>
+        <button type="button" class="tab-btn" data-topo="mesh">Mesh Topology</button>
+        <button type="button" class="btn btn-outline" id="toggleTopoAnimBtn" style="margin-left:auto;">
+          ⏸ Pause Packet Animation
+        </button>
+      </div>
+
+      <div class="topology-grid">
+        <div class="card-4d topo-canvas-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <span class="pill-badge" id="topoBadge" style="margin-bottom:0;">CENTRALIZED SWITCH • 5 END NODES</span>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:#34d399;">● LIVE PACKET TELEMETRY</span>
+          </div>
+          <svg id="topologySvg" viewBox="0 0 680 420" role="img" aria-label="Network Topology Diagram"></svg>
+          <div class="voxel-motion-popup" id="voxelMeaningBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+              <strong id="voxelNodeName" style="color:var(--blue-primary);">SWITCH</strong>
+              <button type="button" class="btn btn-danger" style="padding:0.2rem 0.5rem;font-size:0.7rem;" onclick="closeTopoPopup()">✕ ISARA</button>
+            </div>
+            <p id="voxelNodeDesc" style="font-size:0.84rem;color:#f1f5f9;"></p>
+          </div>
+        </div>
+
+        <div class="card-4d">
+          <h3 id="topoTitle" style="font-size:1.35rem;margin-bottom:0.45rem;">Star Topology</h3>
+          <p id="topoSummary" style="color:var(--text-secondary);font-size:0.94rem;"></p>
+          <div class="pros-cons-grid">
+            <div class="pc-box"><h4>Advantages</h4><ul id="topoPros" style="padding-left:1.1rem;font-size:0.84rem;"></ul></div>
+            <div class="pc-box"><h4>Limitations</h4><ul id="topoCons" style="padding-left:1.1rem;font-size:0.84rem;"></ul></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. LAYER 3 ADDRESSING -->
+    <section id="subnetting" class="section is-hidden" data-panel="subnetting">
+      <div class="section-header">
+        <span class="section-tag">02 // LAYER 3 ADDRESSING</span>
+        <h2>IPv4 CIDR Subnet Calculator</h2>
+      </div>
+      <div class="subnet-layout">
+        <form id="subnetForm" class="card-4d" novalidate>
+          <div class="form-group">
+            <label for="ipInput">IPv4 Host Address</label>
+            <input type="text" id="ipInput" value="192.168.10.45" required />
+          </div>
+          <div class="form-group">
+            <label for="cidrInput">CIDR Prefix (/0 to /32)</label>
+            <input type="number" id="cidrInput" min="0" max="32" value="26" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Calculate Subnet</button>
+        </form>
+        <div class="card-4d">
+          <h3>Calculated Subnet Parameters</h3>
+          <dl class="results-grid">
+            <div class="result-item"><dt>Network Address</dt><dd id="resNetwork">192.168.10.0</dd></div>
+            <div class="result-item"><dt>Broadcast Address</dt><dd id="resBroadcast">192.168.10.63</dd></div>
+            <div class="result-item"><dt>Subnet Mask</dt><dd id="resMask">255.255.255.192</dd></div>
+            <div class="result-item"><dt>Usable Hosts</dt><dd id="resHosts">62</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. HANDS-ON SIMULATION -->
+    <section id="labs" class="section is-hidden" data-panel="labs">
+      <div class="section-header">
+        <span class="section-tag">04 // HANDS-ON SIMULATION • SECURITY GATED</span>
+        <h2>Cisco Packet Tracer Lab Checklist (Labs 01 – 10)</h2>
+      </div>
+
+      <div class="student-identity-nav">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:0.72rem;color:#7dd3fc;display:block;">ACTIVE STUDENT WORKSPACE:</span>
+          <strong id="activeLabStudentDisplay" style="color:#fff;font-size:0.95rem;">Ready for Lab Submission</strong>
+        </div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="toggleCloseLabBtn" class="btn btn-outline" onclick="toggleFocusCloseLab()">
+            🔒 Close Other Labs (Focus Mode)
+          </button>
+          <a href="https://forms.gle/ohRndFdJ4A5RLcmh8" target="_blank" rel="noopener" class="btn btn-outline">
+            📋 Open Google Form Submission
+          </a>
+        </div>
+      </div>
+
+      <div class="card-4d">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;font-weight:800;">
+          <span>Lab Completion &amp; Auto-Vanish Status (Connected to Google Form &amp; Admin)</span>
+          <span id="labProgressText" style="color:var(--blue-primary);">0 Submitted (Vanished) • 10 Active</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="labProgressFill" style="width:0%"></div></div>
+        <div id="labList" class="lab-grid"></div>
+      </div>
+    </section>
+
+    <!-- 05. PUBLIC HOME GROUP COMMENT / Q&A (NO LOGIN REQUIRED, NAME ONLY) -->
+    <section id="lab-help" class="section is-hidden" data-panel="lab-help">
+      <div class="section-header">
+        <span class="section-tag">05 // PUBLIC GROUP COMMENT • OPEN HOME ACCESS</span>
+        <h2>Student &amp; Admin Group Comment Thread</h2>
+      </div>
+
+      <div class="card-4d">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+          <span class="pill-badge" id="lockedGcIdentityPill">💬 OPEN GROUP CHAT • ILAGAY LANG ANG IYONG NAME</span>
+          <span style="font-family:var(--font-mono);font-size:0.76rem;color:#34d399;font-weight:800;">
+            ● Direct Sync: Instructor Gimbert Ludovice &amp; AI-Admin
+          </span>
+        </div>
+        <div class="qa-feed" id="netcommQaFeed"></div>
+
+        <form id="netcommQaForm" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <input
+            type="text"
+            id="netcommSenderName"
+            placeholder="Name (e.g., Juan Dela Cruz)"
+            required
+            style="max-width:240px;padding:0.65rem;border-radius:7px;border:1px solid #10b981;background:rgba(16,185,129,0.14);color:#6ee7b7;font-weight:800;"
+          />
+          <input
+            type="text"
+            id="netcommQuestion"
+            placeholder="Mag-chat dito kay Admin Gimbert Ludovice..."
+            style="flex:1;min-width:220px;padding:0.65rem;border-radius:7px;border:1px solid rgba(0,240,255,0.3);background:rgba(3,10,24,0.92);color:#fff;"
+            required
+          />
+          <button type="submit" class="btn btn-primary">📨 Send Chat</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="../register.html" class="btn-return-reg">← Return to Registration</a>
+    <span style="color:var(--text-muted);font-size:0.84rem;">College of Computer Studies • CCS Red Fox Warriors • NETCOMM 4D Module</span>
+  </footer>
+
+  <script src="../js/holographic-bg.js"></script>
+  <script src="../js/floating-nav.js"></script>
+  <script>
+    const GOOGLE_FORM_URL = 'https://forms.gle/ohRndFdJ4A5RLcmh8';
+    const ADMIN_EMAIL = 'gimbertludovice@student.trimexcolleges.edu.ph';
+    let focusedLabId = null;
+
+    function getActiveUserContext() {
+      try {
+        const session = JSON.parse(localStorage.getItem('ccs_arena_session_v2') || 'null');
+        if (session && session.email) {
+          const emailLower = session.email.trim().toLowerCase();
+          const users = JSON.parse(localStorage.getItem('ccs_registered_users') || '[]');
+          const matched = users.find(u => (u.email || '').toLowerCase() === emailLower) || session;
+          const lockedName = `${matched.firstName || ''} ${matched.lastName || ''}`.trim() || emailLower;
+          const isAdmin = emailLower === ADMIN_EMAIL || matched.role === 'admin';
+          return {
+            loggedIn: true,
+            email: emailLower,
+            displayName: lockedName,
+            studentId: matched.id || session.id || 'STU-TRIMEX',
+            isAdmin
+          };
+        }
+      } catch {}
+      const guestName = localStorage.getItem('ccs_netcomm_guest_name') || 'Guest Student';
+      return {
+        loggedIn: false,
+        email: 'home-guest@trimexcolleges.edu.ph',
+        displayName: guestName,
+        studentId: 'OPEN-HOME',
+        isAdmin: false
+      };
+    }
+
+    function updateAdminNavVisibility() {
+      const acc = getActiveUserContext();
+      const adminBtn = document.getElementById('adminCommandCenterNavBtn');
+      if (adminBtn) {
+        adminBtn.style.display = acc.isAdmin ? 'inline-flex' : 'none';
+      }
+    }
+
+    const DEFAULT_PT_LAB_POOL = [
+      { id: 'LAB-01', title: 'Lab 01: Straight-Through vs Crossover Cabling & Ping', instructions: '1. Maglagay ng 2 PC at 1 Switch 2960. 2. Ikonekta gamit ang Copper Straight-Through cable. 3. Mag-assign ng IP (192.168.1.10 at 192.168.1.11 /24) at i-verify gamit ang ping.' },
+      { id: 'LAB-02', title: 'Lab 02: Basic Cisco IOS Switch & Router CLI Hardening', instructions: '1. Buksan ang CLI ng Router/Switch. 2. I-type ang enable -> conf t -> hostname CCS-R1 -> enable secret ccs2026. 3. I-save gamit ang copy running-config startup-config.' },
+      { id: 'LAB-03', title: 'Lab 03: IPv4 VLSM Subnetting & Interface Assignment', instructions: '1. Hatiin ang 192.168.10.0/24 sa /26 (Admin) at /27 (Lab). 2. I-assign sa G0/0 at G0/1 ng router at i-type ang no shutdown. 3. I-verify gamit ang show ip interface brief.' },
+      { id: 'LAB-04', title: 'Lab 04: Static & Default Routing Across 3 Routers', instructions: '1. Ikonekta ang R1, R2, at R3 gamit ang /30 links. 2. Mag-configure ng ip route sa bawat router. 3. I-test ang end-to-end ping at traceroute.' },
+      { id: 'LAB-05', title: 'Lab 05: VLAN 10 & VLAN 20 Segmentation + 802.1Q Trunk', instructions: '1. Gumawa ng VLAN 10 (STUDENTS) at VLAN 20 (FACULTY). 2. I-assign ang access ports at gawing switchport mode trunk ang uplink. 3. I-verify via show vlan brief.' },
+      { id: 'LAB-06', title: 'Lab 06: Router-on-a-Stick Inter-VLAN Routing', instructions: '1. Gumawa ng subinterfaces G0/0.10 at G0/0.20 sa Router. 2. Gamitin ang encapsulation dot1Q 10 at 20. 3. I-ping ang PC sa VLAN 10 papuntang VLAN 20.' },
+      { id: 'LAB-07', title: 'Lab 07: Single-Area OSPFv2 Dynamic Routing (Area 0)', instructions: '1. I-enable ang router ospf 1 sa lahat ng routers. 2. Mag-set ng router-id at network statements sa area 0. 3. I-verify gamit ang show ip ospf neighbor.' },
+      { id: 'LAB-08', title: 'Lab 08: Cisco IOS DHCP Server & IP Helper-Address Relay', instructions: '1. I-exclude ang gateway IPs gamit ang ip dhcp excluded-address. 2. Gumawa ng ip dhcp pool CCS_POOL. 3. I-set sa DHCP ang client PCs at i-check ang IP.' },
+      { id: 'LAB-09', title: 'Lab 09: Extended ACL Firewall & Switch Port Security', instructions: '1. Gumawa ng access-list 101 upang i-block ang Telnet (port 23) at i-permit ang HTTP/HTTPS. 2. I-enable ang switchport port-security sa access ports.' },
+      { id: 'LAB-10', title: 'Lab 10: PAT / NAT Overload & Full Trimex Campus Capstone', instructions: '1. Pagsamahin ang VLANs, OSPF, DHCP, at ip nat inside source list 1 interface s0/0/0 overload. 2. I-save ang .pkt file at ipasa dito at sa Google Form.' },
+      { id: 'LAB-11', title: 'Lab 11: EtherChannel LACP Link Aggregation', instructions: '1. I-bundle ang Fa0/1 at Fa0/2 gamit ang channel-group 1 mode active. 2. I-verify ang Port-Channel gamit ang show etherchannel summary.' },
+      { id: 'LAB-12', title: 'Lab 12: Rapid PVST+ Root Bridge & BPDU Guard', instructions: '1. I-set ang Core Switch bilang spanning-tree vlan 10 root primary. 2. I-enable ang spanning-tree portfast at bpduguard enable sa edge ports.' },
+      { id: 'LAB-13', title: 'Lab 13: IPv6 Dual-Stack Addressing & OSPFv3', instructions: '1. I-type ang ipv6 unicast-routing. 2. Maglagay ng 2001:DB8:ACAD:1::1/64 sa interfaces at i-verify ang IPv6 ping.' },
+      { id: 'LAB-14', title: 'Lab 14: SSHv2 Secure Remote Management Setup', instructions: '1. Mag-set ng ip domain-name trimex.edu.ph at crypto key generate rsa 2048. 2. I-set ang transport input ssh sa line vty 0 4.' },
+      { id: 'LAB-15', title: 'Lab 15: Multi-Area OSPFv2 Backbone Design', instructions: '1. Mag-configure ng Area 0 backbone at Area 10 branch ABR. 2. I-verify ang Inter-Area (O IA) routes sa show ip route.' },
+      { id: 'LAB-16', title: 'Lab 16: Enterprise Wireless LAN (WLC & WPA2-PSK)', instructions: '1. Ikonekta ang Lightweight AP sa WLC-2504. 2. Gumawa ng CCS-WIFI SSID at ikonekta ang wireless laptops.' },
+      { id: 'LAB-17', title: 'Lab 17: Site-to-Site IPSec VPN Tunnel Encryption', instructions: '1. Mag-configure ng crypto isakmp policy 10 at transform-set. 2. I-apply ang crypto map sa WAN interface at i-verify ang encrypted packets.' },
+      { id: 'LAB-18', title: 'Lab 18: Syslog Server, NTP Sync & SNMPv3 Auditing', instructions: '1. Ituro ang logging host sa Syslog Server IP. 2. I-verify na pumapasok ang interface up/down traps sa server.' },
+      { id: 'LAB-19', title: 'Lab 19: BGP Dual-ISP Edge Peering & Failover', instructions: '1. Mag-configure ng router bgp 65001 at neighbor peering sa ISP. 2. I-test ang automatic failover kapag pinatay ang primary link.' },
+      { id: 'LAB-20', title: 'Lab 20: Zero-Trust Campus SOC Master Defense', instructions: '1. I-implement ang ACLs, Port Security, SSHv2, at DHCP Snooping sa buong campus topology. 2. Ipasa ang final master .pkt file.' }
+    ];
+
+    function getFullLabPool() {
+      const custom = JSON.parse(localStorage.getItem('ccs_custom_pt_labs') || '[]');
+      return [...DEFAULT_PT_LAB_POOL, ...custom];
+    }
+
+    function getStudentPtState(email) {
+      return JSON.parse(localStorage.getItem(`ccs_netcomm_pt_labs_${email}`) || '{}');
+    }
+
+    function saveStudentPtState(email, stateObj) {
+      localStorage.setItem(`ccs_netcomm_pt_labs_${email}`, JSON.stringify(stateObj));
+    }
+
+    function isLabVanished(rec) {
+      return rec && (rec.status === 'SUBMITTED_VANISHED' || rec.status === 'APPROVED_VANISHED');
+    }
+
+    window.toggleFocusCloseLab = function (specificLabId = null) {
+      if (specificLabId) {
+        focusedLabId = focusedLabId === specificLabId ? null : specificLabId;
+      } else {
+        const acc = getActiveUserContext();
+        const ptState = getStudentPtState(acc.email);
+        const visibleLabs = getFullLabPool().filter(l => !isLabVanished(ptState[l.id])).slice(0, 10);
+        focusedLabId = focusedLabId ? null : (visibleLabs[0] ? visibleLabs[0].id : null);
+      }
+      renderPtLabChecklist();
+    };
+
+    window.saveStudentLabDraft = function (labId) {
+      const acc = getActiveUserContext();
+      const fileInp = document.getElementById(`ptFile_${labId}`);
+      const noteInp = document.getElementById(`ptNote_${labId}`);
+      const fileName = fileInp && fileInp.files[0] ? fileInp.files[0].name : '';
+      const note = noteInp ? noteInp.value.trim() : '';
+
+      const ptState = getStudentPtState(acc.email);
+      ptState[labId] = {
+        ...(ptState[labId] || {}),
+        savedStudent: acc.displayName,
+        savedStudentId: acc.studentId,
+        fileName: fileName || (ptState[labId] && ptState[labId].fileName) || '',
+        note,
+        savedAt: new Date().toLocaleString()
+      };
+      saveStudentPtState(acc.email, ptState);
+      renderPtLabChecklist();
+      alert(`💾 Na-save na ang progress ni ${acc.displayName} para sa ${labId}!`);
+    };
+
+    /* =========================================================
+       IPASA SA ADMIN + AUTO-OPEN GOOGLE FORM + AGAD MAGLALAHO SA LIST
+       ========================================================= */
+    window.submitPtLabToAdmin = function (labId) {
+      const acc = getActiveUserContext();
+      const ptState = getStudentPtState(acc.email);
+      const fileInp = document.getElementById(`ptFile_${labId}`);
+      const noteInp = document.getElementById(`ptNote_${labId}`);
+      const chosenFile = fileInp && fileInp.files[0] ? fileInp.files[0].name : (ptState[labId] && ptState[labId].fileName);
+      const noteText = noteInp ? noteInp.value.trim() : '';
+
+      if (!chosenFile && !noteText) {
+        alert('⚠️ Mag-attach muna ng Packet Tracer (.pkt) / Report (.docx) file o maglagay ng notes bago ipasa sa Admin at Google Form.');
+        return;
+      }
+
+      // 1. Buksan agad ang nakakonektang Google Form para sa official file submission
+      window.open(GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
+
+      // 2. I-markahan bilang SUBMITTED_VANISHED para maglaho agad sa Hands-On Simulation list
+      ptState[labId] = {
+        ...(ptState[labId] || {}),
+        status: 'SUBMITTED_VANISHED',
+        fileName: chosenFile || 'Google Form & Portal Submission',
+        note: noteText,
+        submittedAt: new Date().toLocaleString()
+      };
+      saveStudentPtState(acc.email, ptState);
+
+      // 3. I-sync sa Admin Dashboard Queue
+      const queue = JSON.parse(localStorage.getItem('ccs_admin_lab_queue') || '[]').filter(
+        q => !(q.studentEmail === acc.email && q.labCode === labId)
+      );
+      queue.unshift({
+        labCode: labId,
+        studentEmail: acc.email,
+        studentName: acc.displayName,
+        fileName: chosenFile || 'Submitted via Google Form',
+        submittedAt: new Date().toLocaleString(),
+        adminDecision: 'PENDING'
+      });
+      localStorage.setItem('ccs_admin_lab_queue', JSON.stringify(queue));
+
+      // 4. Smooth vanish animation sa card bago mag-re-render
+      const cardEl = document.getElementById(`labCard_${labId}`);
+      if (cardEl) {
+        cardEl.classList.add('vanishing');
+      }
+
+      focusedLabId = null;
+      setTimeout(() => {
+        renderPtLabChecklist();
+      }, 360);
+    };
+
+    function renderPtLabChecklist() {
+      const acc = getActiveUserContext();
+      const displayEl = document.getElementById('activeLabStudentDisplay');
+      const closeBtn = document.getElementById('toggleCloseLabBtn');
+      const gridEl = document.getElementById('labList');
+
+      if (displayEl) {
+        displayEl.textContent = acc.loggedIn
+          ? `🦊 ${acc.displayName} (${acc.studentId}) • ${acc.email}`
+          : `🌐 Open Lab Mode (${acc.displayName}) • Auto-Synced to Google Form & Admin`;
+      }
+
+      const ptState = getStudentPtState(acc.email);
+      const fullPool = getFullLabPool();
+      const completedCount = fullPool.filter(l => isLabVanished(ptState[l.id])).length;
+      let activeLabs = fullPool.filter(l => !isLabVanished(ptState[l.id])).slice(0, 10);
+
+      if (focusedLabId && activeLabs.some(l => l.id === focusedLabId)) {
+        activeLabs = activeLabs.filter(l => l.id === focusedLabId);
+        gridEl.classList.add('focus-mode');
+        if (closeBtn) closeBtn.textContent = '🔓 Show All Active Labs (Restore)';
+      } else {
+        focusedLabId = null;
+        gridEl.classList.remove('focus-mode');
+        if (closeBtn) closeBtn.textContent = '🔒 Close Other Labs (Focus Mode)';
+      }
+
+      const pct = Math.min(100, Math.round((completedCount / 10) * 100));
+      document.getElementById('labProgressText').textContent = `${completedCount} Submitted (Vanished) • ${activeLabs.length} Active`;
+      document.getElementById('heroLabProgress').textContent = `${completedCount}/10`;
+      document.getElementById('labProgressFill').style.width = `${pct}%`;
+
+      if (!activeLabs.length) {
+        gridEl.innerHTML = `
+          <div style="grid-column:1 / -1;padding:1.5rem;border-radius:12px;background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#6ee7b7;text-align:center;">
+            🎉 <strong>Lahat ng nakatalagang Packet Tracer Labs ay naipasa na at naglaho na sa iyong checklist!</strong>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = activeLabs.map(lab => {
+        const rec = ptState[lab.id] || {};
+        const isDeclined = rec.status === 'DECLINED';
+        const isFocused = focusedLabId === lab.id;
+
+        return `
+          <div id="labCard_${lab.id}" class="lab-card ${isDeclined ? 'declined' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+              <span class="pill-badge" style="margin:0;">${lab.id}</span>
+              <div style="display:flex;gap:0.4rem;">
+                <button type="button" class="btn btn-outline" style="padding:0.28rem 0.6rem;font-size:0.7rem;" onclick="toggleFocusCloseLab('${lab.id}')">
+                  ${isFocused ? '🔓 Restore All Labs' : '🔒 Focus / Close Others'}
+                </button>
+              </div>
+            </div>
+
+            <h3 style="font-size:1.05rem;color:#fff;margin-bottom:0.35rem;">${lab.title}</h3>
+
+            <div class="instruction-details-box">
+              <strong>📖 INSTRUCTION DETAILS (STEP-BY-STEP GUIDE):</strong>
+              <div>${lab.instructions}</div>
+            </div>
+
+            ${isDeclined ? `
+              <div style="padding:0.55rem 0.75rem;border-radius:8px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fecaca;font-size:0.78rem;margin-bottom:0.5rem;">
+                ❌ <strong>DECLINED BY ADMIN:</strong> ${rec.adminFeedback || 'I-revise ang gawa at ipasa muli.'}
+              </div>
+            ` : ''}
+
+            <div class="lab-submit-box">
+              <div style="font-size:0.76rem;color:#7dd3fc;">
+                📎 Attach Packet Tracer (<code>.pkt</code>) or Report (<code>.docx</code>):
+                ${rec.fileName ? `<strong style="color:#34d399;">Saved: ${rec.fileName}</strong>` : ''}
+              </div>
+              <input type="file" id="ptFile_${lab.id}" class="lab-input-sm" />
+              <input type="text" id="ptNote_${lab.id}" class="lab-input-sm" value="${rec.note || ''}" placeholder="Ilagay ang notes o verification summary..." />
+
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.25rem;">
+                <button type="button" class="btn btn-success" onclick="submitPtLabToAdmin('${lab.id}')">📤 Ipasa sa Admin &amp; Google Form</button>
+                <button type="button" class="btn btn-outline" onclick="saveStudentLabDraft('${lab.id}')">💾 Save Student</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================
+       05. PUBLIC GROUP COMMENT (NO LOGIN REQUIRED, NAME ONLY)
+       ========================================================= */
+    function renderPublicGroupComment() {
+      const acc = getActiveUserContext();
+      const nameInput = document.getElementById('netcommSenderName');
+      const feed = document.getElementById('netcommQaFeed');
+
+      if (nameInput && !nameInput.value.trim()) {
+        const savedName = localStorage.getItem('ccs_netcomm_guest_name') || (acc.loggedIn ? acc.displayName : '');
+        if (savedName) nameInput.value = savedName;
+      }
+
+      if (!feed) return;
+      const unifiedGc = JSON.parse(localStorage.getItem('ccs_unified_group_chat') || '[]');
+      const msgs = unifiedGc.filter(m => !m.topicTag || m.topicTag === 'NETCOMM-Q&A' || m.topicTag === 'INSTRUCTOR-BROADCAST' || m.topicTag === 'GENERAL-SUPPORT');
+
+      if (!msgs.length) {
+        feed.innerHTML = `<div style="color:#94a3b8;font-size:0.83rem;">💬 Ilagay lang ang iyong <strong>Name</strong> sa ibaba at mag-send ng mensahe — hindi na kailangang mag-login!</div>`;
+        return;
+      }
+
+      feed.innerHTML = msgs.map(m => {
+        const cls = (m.senderRole === 'admin' || m.senderRole === 'ai') ? 'admin' : 'student';
+        return `
+          <div class="qa-item ${cls}">
+            <div style="font-size:0.73rem;opacity:0.85;margin-bottom:0.2rem;">
+              <strong>${m.senderName}</strong> • ${m.timestamp}
+            </div>
+            <div>${m.text}</div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    document.getElementById('netcommQaForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('netcommSenderName');
+      const qInput = document.getElementById('netcommQuestion');
+      const senderName = (nameInput ? nameInput.value.trim() : '');
+      const text = (qInput ? qInput.value.trim() : '');
+
+      if (!senderName) {
+        alert('⚠️ Ilagay muna ang iyong Name bago mag-send ng comment.');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      if (!text) return;
+
+      localStorage.setItem('ccs_netcomm_guest_name', senderName);
+      const acc = getActiveUserContext();
+
+      const msgObj = {
+        id: 'NETCOMM-GC-' + Date.now(),
+        senderRole: acc.isAdmin ? 'admin' : 'student',
+        senderName,
+        senderEmail: acc.loggedIn ? acc.email : 'home-guest@trimexcolleges.edu.ph',
+        topicTag: 'NETCOMM-Q&A',
+        text,
+        timestamp: new Date().toLocaleString()
+      };
+
+      // 1. I-save sa Unified Group Chat (kita agad sa Home at sa Admin Dashboard)
+      const unifiedGc = JSON.parse(localStorage.getItem('ccs_unified_group_chat') || '[]');
+      unifiedGc.push(msgObj);
+      localStorage.setItem('ccs_unified_group_chat', JSON.stringify(unifiedGc));
+
+      // 2. I-sync din sa legacy thread key para siguradong nakikita sa Admin
+      const threadKey = `${msgObj.senderEmail}::NETCOMM-Q&A`;
+      const allThreads = JSON.parse(localStorage.getItem('ccs_lab_comments_thread') || '{}');
+      allThreads[threadKey] = allThreads[threadKey] || [];
+      allThreads[threadKey].push({
+        senderRole: msgObj.senderRole,
+        senderEmail: msgObj.senderEmail,
+        lockedStudentName: senderName,
+        senderName,
+        text,
+        timestamp: msgObj.timestamp
+      });
+      localStorage.setItem('ccs_lab_comments_thread', JSON.stringify(allThreads));
+
+      // 3. I-sync sa backend server kung active
+      try {
+        await fetch('http://localhost:3001/api/gc/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(msgObj)
+        });
+      } catch {}
+
+      qInput.value = '';
+      renderPublicGroupComment();
+    });
+
+    /* =========================================================
+       ANIMATED 4D NETWORK TOPOLOGIES
+       ========================================================= */
+    const TOPOLOGIES = {
+      star: {
+        badge: 'CENTRALIZED SWITCH • 5 END NODES',
+        title: 'Star Topology',
+        summary: 'All end devices connect directly to a central Layer-2 switch.',
+        pros: ['Easy to troubleshoot', 'Single cable break does not crash the LAN'],
+        cons: ['Central switch is a single point of failure'],
+        svg: `
+          <defs>
+            <path id="starP1" d="M 120 85 L 340 210 L 560 85" />
+            <path id="starP2" d="M 110 325 L 340 210 L 570 325" />
+          </defs>
+          <line x1="340" y1="210" x2="120" y2="85" stroke="#00f0ff" stroke-width="3.5" class="anim-wire-flow"/>
+          <line x1="340" y1="210" x2="560" y2="85" stroke="#00f0ff" stroke-width="3.5" class="anim-wire-flow"/>
+          <line x1="340" y1="210" x2="110" y2="325" stroke="#00f0ff" stroke-width="3.5" class="anim-wire-flow"/>
+          <line x1="340" y1="210" x2="570" y2="325" stroke="#00f0ff" stroke-width="3.5" class="anim-wire-flow"/>
+
+          <circle r="6" fill="#ffaa00">
+            <animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#starP1"/></animateMotion>
+          </circle>
+          <circle r="6" fill="#00ff88">
+            <animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#starP2"/></animateMotion>
+          </circle>
+
+          <g class="topo-node-group anim-switch-core" onclick="openTopoPopup('SWITCH','Layer-2 Cisco Catalyst Switch na nagfo-forward ng frames gamit ang MAC Address.')">
+            <rect x="275" y="180" width="130" height="60" rx="14" fill="#ff2a4b" stroke="#fff" stroke-width="2.5"/>
+            <text x="340" y="215" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">SWITCH</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-1','End-user workstation host na may IPv4 at MAC address.')">
+            <circle cx="120" cy="85" r="30" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="120" y="90" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">PC-1</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-2','Client workstation sa Star LAN.')">
+            <circle cx="560" cy="85" r="30" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="560" y="90" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">PC-2</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-3','Workstation host na nakakonekta sa Switch port.')">
+            <circle cx="110" cy="325" r="30" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="110" y="330" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">PC-3</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-4','Workstation host sa LAN.')">
+            <circle cx="570" cy="325" r="30" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="570" y="330" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">PC-4</text>
+          </g>
+        `
+      },
+      bus: {
+        badge: 'SHARED COAXIAL BACKBONE • TERMINATED',
+        title: 'Bus Topology',
+        summary: 'All stations share a single backbone trunk terminated at both ends.',
+        pros: ['Minimal cable required', 'Simple setup for small labs'],
+        cons: ['Backbone break brings down the entire network'],
+        svg: `
+          <defs>
+            <path id="busTrunkPath" d="M 80 210 L 600 210 L 80 210" />
+          </defs>
+          <line x1="70" y1="210" x2="610" y2="210" stroke="#ff2a4b" stroke-width="6" class="anim-wire-flow"/>
+          <rect x="52" y="196" width="18" height="28" rx="4" fill="#ffaa00" stroke="#fff" stroke-width="1.5"/>
+          <rect x="610" y="196" width="18" height="28" rx="4" fill="#ffaa00" stroke="#fff" stroke-width="1.5"/>
+
+          <line x1="170" y1="115" x2="170" y2="210" stroke="#00f0ff" stroke-width="3"/>
+          <line x1="340" y1="115" x2="340" y2="210" stroke="#00f0ff" stroke-width="3"/>
+          <line x1="255" y1="305" x2="255" y2="210" stroke="#00f0ff" stroke-width="3"/>
+          <line x1="485" y1="305" x2="485" y2="210" stroke="#00f0ff" stroke-width="3"/>
+
+          <circle r="7" fill="#00f0ff">
+            <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#busTrunkPath"/></animateMotion>
+          </circle>
+
+          <g class="topo-node-group" onclick="openTopoPopup('PC-1 (BUS)','Workstation na nakakonekta sa shared backbone via T-connector.')">
+            <circle cx="170" cy="100" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="170" y="105" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">PC-1</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-2 (BUS)','Nakikinig sa CSMA/CD carrier signal bago magpadala ng frame.')">
+            <circle cx="340" cy="100" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="340" y="105" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">PC-2</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-3 (BUS)','Workstation sa Bus segment.')">
+            <circle cx="255" cy="320" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="255" y="325" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">PC-3</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('PC-4 (BUS)','Workstation sa Bus segment malapit sa 50-ohm terminator.')">
+            <circle cx="485" cy="320" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="485" y="325" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">PC-4</text>
+          </g>
+        `
+      },
+      ring: {
+        badge: 'CLOSED LOOP TOKEN PATH • 4 NODES',
+        title: 'Ring Topology',
+        summary: 'Each node connects to two neighbors forming a circular unidirectional or dual-ring data path.',
+        pros: ['Equal access without collisions', 'Predictable token passing'],
+        cons: ['Single node break interrupts single-ring loop'],
+        svg: `
+          <defs>
+            <path id="ringLoopPath" d="M 340 80 A 130 130 0 1 1 339.9 80" />
+          </defs>
+          <circle cx="340" cy="210" r="130" fill="none" stroke="#00f0ff" stroke-width="4" class="anim-wire-flow"/>
+          <circle r="7" fill="#ffaa00">
+            <animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#ringLoopPath"/></animateMotion>
+          </circle>
+          <circle r="6" fill="#ff2a4b">
+            <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite"><mpath href="#ringLoopPath"/></animateMotion>
+          </circle>
+
+          <g class="topo-node-group" onclick="openTopoPopup('NODE-1','Nagpapasa ng token frame clockwise papuntang NODE-2.')">
+            <circle cx="340" cy="80" r="28" fill="#0f172a" stroke="#ff2a4b" stroke-width="3" class="anim-node-ring"/>
+            <text x="340" y="85" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">N-1</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('NODE-2','Nagre-regenerate ng signal papuntang NODE-3.')">
+            <circle cx="470" cy="210" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="470" y="215" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">N-2</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('NODE-3','Workstation node sa Ring loop.')">
+            <circle cx="340" cy="340" r="28" fill="#0f172a" stroke="#ff2a4b" stroke-width="3" class="anim-node-ring"/>
+            <text x="340" y="345" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">N-3</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('NODE-4','Nagbabalik ng frame pabalik sa NODE-1.')">
+            <circle cx="210" cy="210" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="3" class="anim-node-ring"/>
+            <text x="210" y="215" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">N-4</text>
+          </g>
+        `
+      },
+      mesh: {
+        badge: 'FULL REDUNDANCY MESH • N(N-1)/2 LINKS',
+        title: 'Mesh Topology',
+        summary: 'Every router has redundant point-to-point links to all other routers for maximum fault tolerance.',
+        pros: ['Zero single point of failure', 'Automatic alternate routing'],
+        cons: ['Expensive cabling and complex configuration'],
+        svg: `
+          <defs>
+            <path id="meshLoopA" d="M 180 100 L 500 100 L 500 320 L 180 320 Z" />
+            <path id="meshDiagB" d="M 180 100 L 500 320 L 500 100 L 180 320 Z" />
+          </defs>
+          <line x1="180" y1="100" x2="500" y2="100" stroke="#00f0ff" stroke-width="3" class="anim-wire-flow"/>
+          <line x1="180" y1="320" x2="500" y2="320" stroke="#00f0ff" stroke-width="3" class="anim-wire-flow"/>
+          <line x1="180" y1="100" x2="180" y2="320" stroke="#00f0ff" stroke-width="3" class="anim-wire-flow"/>
+          <line x1="500" y1="100" x2="500" y2="320" stroke="#00f0ff" stroke-width="3" class="anim-wire-flow"/>
+          <line x1="180" y1="100" x2="500" y2="320" stroke="#ff2a4b" stroke-width="2.8" class="anim-wire-flow"/>
+          <line x1="500" y1="100" x2="180" y2="320" stroke="#ff2a4b" stroke-width="2.8" class="anim-wire-flow"/>
+
+          <circle r="6" fill="#00ff88">
+            <animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#meshLoopA"/></animateMotion>
+          </circle>
+          <circle r="6" fill="#ffaa00">
+            <animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#meshDiagB"/></animateMotion>
+          </circle>
+
+          <g class="topo-node-group" onclick="openTopoPopup('RTR-1','Core Mesh Router 1 na may 3 redundant WAN links.')">
+            <circle cx="180" cy="100" r="30" fill="#0f172a" stroke="#fff" stroke-width="3" class="anim-node-ring"/>
+            <text x="180" y="105" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">RTR-1</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('RTR-2','Core Mesh Router 2 na may OSPF dynamic failover.')">
+            <circle cx="500" cy="100" r="30" fill="#0f172a" stroke="#fff" stroke-width="3" class="anim-node-ring"/>
+            <text x="500" y="105" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">RTR-2</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('RTR-3','Core Mesh Router 3 sa Trimex backbone.')">
+            <circle cx="180" cy="320" r="30" fill="#0f172a" stroke="#fff" stroke-width="3" class="anim-node-ring"/>
+            <text x="180" y="325" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">RTR-3</text>
+          </g>
+          <g class="topo-node-group" onclick="openTopoPopup('RTR-4','Core Mesh Router 4 na may full mesh connectivity.')">
+            <circle cx="500" cy="320" r="30" fill="#0f172a" stroke="#fff" stroke-width="3" class="anim-node-ring"/>
+            <text x="500" y="325" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">RTR-4</text>
+          </g>
+        `
+      }
+    };
+
+    window.openTopoPopup = function (name, desc) {
+      document.getElementById('voxelNodeName').textContent = name;
+      document.getElementById('voxelNodeDesc').textContent = desc;
+      document.getElementById('voxelMeaningBox').classList.add('visible');
+    };
+    window.closeTopoPopup = function () {
+      document.getElementById('voxelMeaningBox').classList.remove('visible');
+    };
+
+    function renderTopology(key) {
+      const t = TOPOLOGIES[key] || TOPOLOGIES.star;
+      document.getElementById('topoBadge').textContent = t.badge;
+      document.getElementById('topoTitle').textContent = t.title;
+      document.getElementById('topoSummary').textContent = t.summary;
+      document.getElementById('topoPros').innerHTML = t.pros.map(p => `<li>${p}</li>`).join('');
+      document.getElementById('topoCons').innerHTML = t.cons.map(c => `<li>${c}</li>`).join('');
+      document.getElementById('topologySvg').innerHTML = t.svg;
+    }
+
+    document.querySelectorAll('[data-topo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-topo]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTopology(btn.dataset.topo);
+      });
+    });
+
+    document.getElementById('toggleTopoAnimBtn')?.addEventListener('click', function () {
+      const svg = document.getElementById('topologySvg');
+      if (!svg) return;
+      const isPaused = svg.classList.toggle('paused');
+      if (isPaused) {
+        svg.pauseAnimations && svg.pauseAnimations();
+        this.textContent = '▶ Play Packet Animation';
+      } else {
+        svg.unpauseAnimations && svg.unpauseAnimations();
+        this.textContent = '⏸ Pause Packet Animation';
+      }
+    });
+
+    /* =========================================================
+       IPv4 SUBNET CALCULATOR HANDLER
+       ========================================================= */
+    document.getElementById('subnetForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const ipStr = document.getElementById('ipInput').value.trim();
+      const cidr = parseInt(document.getElementById('cidrInput').value, 10);
+      const parts = ipStr.split('.').map(Number);
+      if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255) || isNaN(cidr) || cidr < 0 || cidr > 32) {
+        alert('⚠️ Maglagay ng valid na IPv4 address at CIDR (/0 hanggang /32).');
+        return;
+      }
+      const ipInt = ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+      const maskInt = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
+      const toIp = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+      const hosts = cidr >= 31 ? (cidr === 32 ? 1 : 2) : Math.pow(2, 32 - cidr) - 2;
+
+      document.getElementById('resNetwork').textContent = toIp(netInt);
+      document.getElementById('resBroadcast').textContent = toIp(bcastInt);
+      document.getElementById('resMask').textContent = toIp(maskInt);
+      document.getElementById('resHosts').textContent = hosts.toLocaleString();
+    });
+
+    /* =========================================================
+       MODULE TAB NAVIGATION
+       ========================================================= */
+    (function () {
+      const navButtons = document.querySelectorAll('.mod-nav-btn');
+      const panels = document.querySelectorAll('[data-panel]');
+
+      function activateModule(targetKey, updateHash = true) {
+        navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.module === targetKey));
+        panels.forEach(panel => panel.classList.toggle('is-hidden', panel.dataset.panel !== targetKey));
+        if (updateHash) history.replaceState(null, '', '#' + targetKey);
+        if (targetKey === 'labs') renderPtLabChecklist();
+        if (targetKey === 'lab-help') renderPublicGroupComment();
+      }
+
+      navButtons.forEach(btn => btn.addEventListener('click', () => activateModule(btn.dataset.module)));
+
+      const initialHash = window.location.hash.replace('#', '');
+      const validKeys = ['topologies', 'subnetting', 'labs', 'lab-help'];
+      activateModule(validKeys.includes(initialHash) ? initialHash : 'topologies', false);
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAdminNavVisibility();
+      renderTopology('star');
+      renderPtLabChecklist();
+      renderPublicGroupComment();
+
+      window.addEventListener('storage', () => {
+        updateAdminNavVisibility();
+        renderPtLabChecklist();
+        renderPublicGroupComment();
+      });
+    });
+  </script>
+</body>
+</html>
