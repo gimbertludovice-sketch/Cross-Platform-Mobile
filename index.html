@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCS Red Fox Warriors | Cyber Arena 4D Portal</title>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-surface: rgba(11, 21, 43, 0.86);
+      --bg-card: rgba(13, 24, 48, 0.92);
+      --red-primary: #ff2a4b;
+      --red-deep: #be123c;
+      --blue-primary: #00f0ff;
+      --blue-electric: #2563eb;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --border-glass: rgba(0, 240, 255, 0.28);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 42, 75, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(0, 240, 255, 0.15), transparent 45%),
+        var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 4rem;
+    }
+
+    /* Top Cyber Arena Status Header */
+    .arena-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.1rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-glass);
+      border-left: 4px solid var(--red-primary);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 1rem;
+    }
+
+    .arena-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: var(--blue-primary);
+    }
+
+    .online-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fda4af;
+      background: rgba(255, 42, 75, 0.16);
+      border: 1px solid var(--red-primary);
+      border-radius: 999px;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-primary);
+      box-shadow: 0 0 8px var(--red-primary);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* HUD Navigation Tabs */
+    .hud-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .hud-tab-btn {
+      padding: 0.68rem 1rem;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: rgba(13, 24, 48, 0.85);
+      border: 1.5px solid rgba(0, 240, 255, 0.25);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hud-tab-btn:hover {
+      border-color: var(--blue-primary);
+      color: #fff;
+    }
+
+    .hud-tab-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, var(--red-primary) 0%, #7e22ce 48%, var(--blue-electric) 100%);
+      border-color: #93c5fd;
+      box-shadow: 0 4px 18px rgba(37, 99, 235, 0.4);
+    }
+
+    /* CCS RED FOX WARRIORS Hero Banner with JPG Logo */
+    .fox-hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      padding: 1.25rem 1.4rem;
+      background: linear-gradient(135deg, rgba(13, 33, 73, 0.92), rgba(24, 15, 42, 0.92));
+      border: 1.5px solid rgba(59, 130, 246, 0.55);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65);
+      margin-bottom: 2rem;
+    }
+
+    .fox-identity {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .fox-logo-frame {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      padding: 5px;
+      background: radial-gradient(circle at center, rgba(255, 42, 75, 0.35), rgba(10, 15, 30, 0.95));
+      border: 2px solid var(--red-primary);
+      box-shadow: 0 0 18px rgba(255, 42, 75, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .fox-logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 11px;
+      background: #ffffff;
+    }
+
+    .fox-title-block h1 {
+      font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .fox-title-block h1 span {
+      color: var(--red-primary);
+    }
+
+    .fox-title-block p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .hero-quick-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    /* Section Header */
+    .modules-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .modules-header h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .modules-header p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .status-count-pill {
+      padding: 0.38rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 6 Connected Simulation Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.15rem;
+    }
+
+    .module-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 1.25rem;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .module-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red-primary), var(--blue-primary));
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue-primary);
+      box-shadow: 0 12px 28px rgba(0, 240, 255, 0.16);
+    }
+
+    .project-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.26rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      border-radius: 6px;
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-blue {
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tag-red {
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .module-card h3 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .module-card h3 a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .module-card h3 a:hover {
+      color: var(--blue-primary);
+    }
+
+    .module-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 1.15rem;
+      flex: 1;
+    }
+
+    .capacity-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.85rem;
+    }
+
+    .capacity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-electric), var(--red-primary));
+      transition: width 0.3s ease;
+    }
+
+    .module-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .capacity-label {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .module-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-open {
+      padding: 0.36rem 0.65rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.38);
+      border-radius: 7px;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--blue-primary);
+      color: #030712;
+    }
+
+    .btn-sync {
+      padding: 0.38rem 0.72rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--blue-electric);
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-sync:hover {
+      background: #1d4ed8;
+      transform: scale(1.03);
+    }
+
+    /* Admin Quick Panel (Shown when Sync Admin tab is clicked) */
+    .admin-panel-box {
+      display: none;
+      margin-top: 1.75rem;
+      padding: 1.35rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--blue-primary);
+      border-radius: 16px;
+    }
+
+    .admin-panel-box.visible {
+      display: block;
+    }
+
+    .admin-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .admin-node-row {
+      background: rgba(4, 8, 18, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .admin-node-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--red-primary);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 1060px) {
+      .modules-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 620px) {
+      .modules-grid { grid-template-columns: 1fr; }
+      .fox-logo-frame { width: 66px; height: 66px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Status Bar -->
+    <header class="arena-topbar">
+      <div class="arena-brand">
+        <span>| CYBER ARENA</span>
+      </div>
+      <span class="online-pill"><span class="online-dot"></span> ONLINE</span>
+    </header>
+
+    <!-- HUD View Switcher -->
+    <nav class="hud-tabs" aria-label="Cyber Arena Navigation">
+      <button type="button" class="hud-tab-btn active" data-view="all">Home HUD</button>
+      <button type="button" class="hud-tab-btn" data-view="builds">Builds (06)</button>
+      <button type="button" class="hud-tab-btn" data-view="admin">Sync Admin</button>
+    </nav>
+
+    <!-- CCS RED FOX WARRIORS Hero Card with ccs-red-fox-warriors.jpg -->
+    <section class="fox-hero-card">
+      <div class="fox-identity">
+        <div class="fox-logo-frame">
+          <img src="ccs-red-fox-warriors.jpg" alt="CCS Red Fox Warriors Logo" />
+        </div>
+        <div class="fox-title-block">
+          <h1>CCS <span>RED FOX</span> WARRIORS</h1>
+          <p>College of Computer Studies • Simulation Arena</p>
+        </div>
+      </div>
+
+      <div class="hero-quick-links">
+        <a href="netcomm.html" class="btn-open">🌐 NETCOMM Lab</a>
+        <a href="cyber.html" class="btn-open">🛡️ Cyber Defense</a>
+        <a href="hackathons.html" class="btn-open">🏆 Hackathons</a>
+      </div>
+    </section>
+
+    <!-- Connected Simulation Modules (06) -->
+    <section id="modulesSection">
+      <div class="modules-header">
+        <div>
+          <h2>Cyber Arena — Connected Simulation Modules (06)</h2>
+          <p>Lahat ng 6 modules ay naka-connect sa Fullstack Backend at pwedeng i-update ang live capacity o status sa Admin Dashboard.</p>
+        </div>
+        <span class="status-count-pill">6 Modules Online</span>
+      </div>
+
+      <div class="modules-grid" id="modulesGrid">
+        <!-- PROJECT 01: NETCOMM LAB -->
+        <article class="module-card" data-mod-id="netcomm">
+          <div>
+            <span class="project-tag tag-blue">PROJECT 01 • LAB</span>
+            <h3><a href="netcomm.html">NETCOMM LAB</a></h3>
+            <p class="module-desc">
+              Interactive network topologies, IPv4 CIDR subnet calculator, Layer-2 MAC table builder, at Packet Tracer labs.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-netcomm" style="width:86%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-netcomm">86%</strong></span>
+              <div class="module-actions">
+                <a href="netcomm.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('netcomm')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 02: WEB & MOBILE -->
+        <article class="module-card" data-mod-id="webmobile">
+          <div>
+            <span class="project-tag tag-red">PROJECT 02 • SANDBOX</span>
+            <h3><a href="webmobile.html">WEB &amp; MOBILE</a></h3>
+            <p class="module-desc">
+              Responsive viewport previewer, REST API JSON playground, at XSS-safe peer code review board.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-webmobile" style="width:78%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-webmobile">78%</strong></span>
+              <div class="module-actions">
+                <a href="webmobile.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('webmobile')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 03: CYBERSECURITY -->
+        <article class="module-card" data-mod-id="cyber">
+          <div>
+            <span class="project-tag tag-blue">PROJECT 03 • DEFENSE</span>
+            <h3><a href="cyber.html">CYBERSECURITY</a></h3>
+            <p class="module-desc">
+              AES-GCM-256 cryptography workbench, host system hardening checklist, at Red Fox CTF challenges.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-cyber" style="width:99%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-cyber">99%</strong></span>
+              <div class="module-actions">
+                <a href="cyber.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('cyber')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 04: HACKATHONS -->
+        <article class="module-card" data-mod-id="hackathons">
+          <div>
+            <span class="project-tag tag-red">PROJECT 04 • LIVE</span>
+            <h3><a href="hackathons.html">HACKATHONS</a></h3>
+            <p class="module-desc">
+              CCS Week live countdown, Red Fox House Cup leaderboard, coding tracks, at squad registration.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-hackathons" style="width:76%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-hackathons">76%</strong></span>
+              <div class="module-actions">
+                <a href="hackathons.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('hackathons')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 05: AI CORE -->
+        <article class="module-card" data-mod-id="aicore">
+          <div>
+            <span class="project-tag tag-blue">PROJECT 05 • SYNC</span>
+            <h3><a href="ai-core.html">AI CORE</a></h3>
+            <p class="module-desc">
+              Machine learning inference lab, data visualization pipelines, at smart campus AI telemetry.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-aicore" style="width:96%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-aicore">96%</strong></span>
+              <div class="module-actions">
+                <a href="ai-core.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('aicore')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- PROJECT 06: CLOUD & IOT -->
+        <article class="module-card" data-mod-id="cloudiot">
+          <div>
+            <span class="project-tag tag-red">PROJECT 06 • 4D</span>
+            <h3><a href="cloud-iot.html">CLOUD &amp; IOT</a></h3>
+            <p class="module-desc">
+              Edge computing nodes, microcontroller telemetry, at real-time cloud infrastructure.
+            </p>
+          </div>
+          <div>
+            <div class="capacity-bar"><div class="capacity-fill" id="bar-cloudiot" style="width:85%"></div></div>
+            <div class="module-footer">
+              <span class="capacity-label">Capacity Load: <strong id="val-cloudiot">85%</strong></span>
+              <div class="module-actions">
+                <a href="cloud-iot.html" class="btn-open">Open →</a>
+                <button type="button" class="btn-sync" onclick="syncModuleNode('cloudiot')">Sync Node +</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Live Sync Admin Controller Panel -->
+    <section id="adminSyncPanel" class="admin-panel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <span class="project-tag tag-blue" style="margin-bottom:0.35rem;">ADMIN TELEMETRY ENGINE</span>
+          <h3>Live Module Capacity Load Controller</h3>
+        </div>
+        <button type="button" class="btn-sync" onclick="resetModuleLoads()">Reset Default Loads</button>
+      </div>
+      <div class="admin-controls-grid" id="adminSlidersGrid"></div>
+    </section>
+
+    <footer>
+      College of Computer Studies • CCS Red Fox Warriors • Fullstack 4D Cyber Arena Portal
+    </footer>
+  </div>
+
+  <script>
+    const LOAD_STORAGE_KEY = 'ccs_arena_module_loads_v1';
+
+    const DEFAULT_LOADS = {
+      netcomm: 86,
+      webmobile: 78,
+      cyber: 99,
+      hackathons: 76,
+      aicore: 96,
+      cloudiot: 85
+    };
+
+    const MODULE_LABELS = {
+      netcomm: '01 • NETCOMM LAB (netcomm.html)',
+      webmobile: '02 • WEB & MOBILE (webmobile.html)',
+      cyber: '03 • CYBERSECURITY (cyber.html)',
+      hackathons: '04 • HACKATHONS (hackathons.html)',
+      aicore: '05 • AI CORE (ai-core.html)',
+      cloudiot: '06 • CLOUD & IOT (cloud-iot.html)'
+    };
+
+    function getLoads() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOAD_STORAGE_KEY) || 'null');
+        return saved ? { ...DEFAULT_LOADS, ...saved } : { ...DEFAULT_LOADS };
+      } catch {
+        return { ...DEFAULT_LOADS };
+      }
+    }
+
+    function saveLoads(loads) {
+      localStorage.setItem(LOAD_STORAGE_KEY, JSON.stringify(loads));
+      renderLoads();
+    }
+
+    function renderLoads() {
+      const loads = getLoads();
+      Object.keys(DEFAULT_LOADS).forEach(key => {
+        const pct = Math.min(100, Math.max(0, Number(loads[key]) || 0));
+        const valEl = document.getElementById(`val-${key}`);
+        const barEl = document.getElementById(`bar-${key}`);
+        if (valEl) valEl.textContent = `${pct}%`;
+        if (barEl) barEl.style.width = `${pct}%`;
+      });
+
+      const slidersGrid = document.getElementById('adminSlidersGrid');
+      if (slidersGrid) {
+        slidersGrid.innerHTML = Object.keys(DEFAULT_LOADS).map(key => `
+          <div class="admin-node-row">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+              <span>${MODULE_LABELS[key]}</span>
+              <span style="color:var(--blue-primary);">${loads[key]}%</span>
+            </div>
+            <input type="range" min="10" max="100" value="${loads[key]}" oninput="updateLoadFromSlider('${key}', this.value)" />
+          </div>
+        `).join('');
+      }
+    }
+
+    window.syncModuleNode = function (key) {
+      const loads = getLoads();
+      loads[key] = loads[key] >= 100 ? 75 : Math.min(100, loads[key] + 3);
+      saveLoads(loads);
+    };
+
+    window.updateLoadFromSlider = function (key, val) {
+      const loads = getLoads();
+      loads[key] = Number(val);
+      saveLoads(loads);
+    };
+
+    window.resetModuleLoads = function () {
+      saveLoads({ ...DEFAULT_LOADS });
+    };
+
+    document.querySelectorAll('.hud-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.hud-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const view = btn.dataset.view;
+        const adminBox = document.getElementById('adminSyncPanel');
+        const modulesSec = document.getElementById('modulesSection');
+
+        if (view === 'admin') {
+          adminBox.classList.add('visible');
+          adminBox.scrollIntoView({ behavior: 'smooth' });
+        } else if (view === 'builds') {
+          adminBox.classList.remove('visible');
+          modulesSec.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          adminBox.classList.remove('visible');
+        }
+      });
+    });
+
+    window.addEventListener('storage', renderLoads);
+    renderLoads();
+  </script>
+</body>
+</html>
